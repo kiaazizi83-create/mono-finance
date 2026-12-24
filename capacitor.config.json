@@ -1,0 +1,8 @@
+{
+  "appId": "com.mono.finance",
+  "appName": "MONO",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
