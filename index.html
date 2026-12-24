@@ -1,0 +1,3923 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MONO — مدیریت مالی شخصی</title>
+
+  <!-- Persian Typeface: Vazirmatn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Chart.js 4 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. WARM PREMIUM FINTECH — DESIGN TOKENS (LIGHT & DARK)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #F5F1E8;
+      --bg-surface: #FBF9F4;
+      --bg-recessed: #EBE4D6;
+      --bg-hover: #EFE9DC;
+      --border: #DDD5C5;
+      --border-subtle: #E6DFD1;
+
+      --brand: #163A2F;
+      --brand-hover: #1E4D3F;
+      --brand-border: #255949;
+      --brand-fg: #F7F4EC;
+      --brand-muted: #B5C7BC;
+      --brand-gold: #D6B272;
+
+      --sage: #567565;
+      --sage-tint: #E3EBE5;
+
+      --text-primary: #1D221F;
+      --text-secondary: #4B534E;
+      --text-muted: #7B827C;
+
+      --positive: #1E6B52;
+      --positive-bg: #E2EFE9;
+      --negative: #B84D35;
+      --negative-bg: #F5E5E0;
+      --warning: #B8812E;
+      --warning-bg: #F5ECD9;
+      --neutral: #52646B;
+      --neutral-bg: #E4EAEC;
+
+      --radius-sm: 10px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: 'Vazirmatn', Tahoma, system-ui, -apple-system, sans-serif;
+      --sidebar-w: 264px;
+      --nav-h: 68px;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #131614;
+      --bg-surface: #1B201D;
+      --bg-recessed: #232925;
+      --bg-hover: #28302B;
+      --border: #2E3731;
+      --border-subtle: #252D28;
+
+      --brand: #143329;
+      --brand-hover: #1B4437;
+      --brand-border: #265345;
+      --brand-fg: #F2EEE5;
+      --brand-muted: #9CB5A8;
+      --brand-gold: #D6B272;
+
+      --sage: #6E917E;
+      --sage-tint: #1E2C25;
+
+      --text-primary: #EFECE4;
+      --text-secondary: #A8B0A9;
+      --text-muted: #707A73;
+
+      --positive: #46A884;
+      --positive-bg: rgba(70, 168, 132, 0.14);
+      --negative: #DC7A61;
+      --negative-bg: rgba(220, 122, 97, 0.14);
+      --warning: #DBA64E;
+      --warning-bg: rgba(219, 166, 78, 0.14);
+      --neutral: #8FA3AB;
+      --neutral-bg: rgba(143, 163, 171, 0.14);
+    }
+
+    /* ==========================================================================
+       2. RESET & TYPOGRAPHY
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1, h2, h3, h4 {
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease, transform 120ms ease;
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ==========================================================================
+       3. RESPONSIVE SHELL (DESKTOP RTL SIDEBAR + MOBILE BOTTOM NAV)
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Desktop Right Sidebar */
+    .sidebar {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: var(--sidebar-w);
+        background: var(--bg-surface);
+        border-left: 1px solid var(--border);
+        padding: 24px 18px;
+        z-index: 40;
+      }
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      user-select: none;
+    }
+
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: var(--brand-fg);
+      border: 1px solid var(--brand-border);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--text-primary);
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 28px;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: right;
+      width: 100%;
+    }
+
+    .sidebar-link:hover {
+      background: var(--bg-recessed);
+      color: var(--text-primary);
+    }
+
+    .sidebar-link.active {
+      background: var(--brand);
+      color: var(--brand-fg);
+      font-weight: 600;
+    }
+
+    .sidebar-balance-badge {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-recessed);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 960px) {
+      .workspace {
+        margin-right: var(--sidebar-w);
+      }
+    }
+
+    /* Mobile Header */
+    .mobile-header {
+      position: sticky;
+      top: 0;
+      z-index: 35;
+      height: 60px;
+      background: var(--bg-canvas);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    @media (min-width: 960px) {
+      .mobile-header {
+        display: none;
+      }
+    }
+
+    .main-content {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 16px calc(var(--nav-h) + 34px);
+    }
+
+    @media (min-width: 960px) {
+      .main-content {
+        padding: 28px 32px 48px;
+      }
+    }
+
+    /* Mobile Bottom Navigation */
+    .bottom-nav-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (min-width: 960px) {
+      .bottom-nav-wrap {
+        display: none;
+      }
+    }
+
+    .bottom-nav {
+      height: var(--nav-h);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 0 6px;
+    }
+
+    .bnav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 54px;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .bnav-item.active {
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    [data-theme="dark"] .bnav-item.active {
+      color: var(--brand-gold);
+    }
+
+    .mobile-fab {
+      position: fixed;
+      left: 18px;
+      bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom, 0px));
+      z-index: 46;
+      height: 48px;
+      padding: 0 18px;
+      border-radius: 14px;
+      background: var(--brand);
+      color: var(--brand-fg);
+      border: 1px solid var(--brand-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      box-shadow: 0 8px 22px rgba(22, 58, 47, 0.28);
+    }
+
+    @media (min-width: 960px) {
+      .mobile-fab { display: none; }
+    }
+
+    /* ==========================================================================
+       4. EDITORIAL COMPONENTS & SURFACE HIERARCHY
+       ========================================================================== */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .card-recessed {
+      background: var(--bg-recessed);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .card-sm {
+      padding: 16px;
+      border-radius: var(--radius-md);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Hero Forest Green Balance Card */
+    .hero-card {
+      background: var(--brand);
+      color: var(--brand-fg);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-inner-panel {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: background-color 150ms ease;
+    }
+
+    .hero-inner-panel:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .hero-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(247, 244, 236, 0.12);
+      color: var(--brand-fg);
+      border: 1px solid rgba(247, 244, 236, 0.18);
+    }
+
+    .hero-action-btn:hover {
+      background: rgba(247, 244, 236, 0.2);
+    }
+
+    .hero-action-primary {
+      background: var(--brand-gold);
+      color: #16241D;
+      border-color: var(--brand-gold);
+    }
+
+    .hero-action-primary:hover {
+      opacity: 0.92;
+      background: var(--brand-gold);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      padding: 0 15px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-sm {
+      height: 32px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-fg);
+      border: 1px solid var(--brand-border);
+    }
+    .btn-primary:hover { background: var(--brand-hover); }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: var(--bg-recessed); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover {
+      background: var(--bg-recessed);
+      color: var(--text-primary);
+    }
+
+    .btn-danger {
+      background: var(--negative-bg);
+      color: var(--negative);
+      border: 1px solid transparent;
+    }
+    .btn-danger:hover { border-color: var(--negative); }
+
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn:hover { background: var(--bg-recessed); }
+
+    .badge-dot {
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--negative);
+      color: #FBF9F4;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-canvas);
+    }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-positive { background: var(--positive-bg); color: var(--positive); }
+    .pill-negative { background: var(--negative-bg); color: var(--negative); }
+    .pill-warning { background: var(--warning-bg); color: var(--warning); }
+    .pill-neutral { background: var(--neutral-bg); color: var(--neutral); }
+
+    /* Segmented Tabs */
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 3px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .segmented-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .segmented-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Month Picker */
+    .month-picker {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .month-picker button {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+    }
+    .month-picker button:hover {
+      background: var(--bg-recessed);
+      color: var(--text-primary);
+    }
+
+    .month-picker-label {
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 116px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--bg-recessed);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 300ms ease;
+    }
+
+    /* Forms */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      height: 42px;
+      padding: 0 12px;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .textarea {
+      height: auto;
+      min-height: 74px;
+      padding: 10px 12px;
+      resize: vertical;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--brand);
+      background: var(--bg-surface);
+    }
+
+    .input-amount {
+      height: 54px;
+      font-size: 22px;
+      font-weight: 700;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+
+    /* Shamsi Date Picker Widget */
+    .shamsi-picker {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr 1.1fr;
+      gap: 6px;
+    }
+
+    .shamsi-quick {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* Layout Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .row-gap { display: flex; align-items: center; gap: 10px; }
+
+    .period-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--sage-tint);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    /* Transactions & Timeline */
+    .tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    .tx-row:last-child { border-bottom: none; }
+    .tx-row:hover { background: var(--bg-hover); }
+
+    .cat-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      background: var(--bg-recessed);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Upcoming Timeline */
+    .timeline-item {
+      position: relative;
+      padding-right: 20px;
+      padding-bottom: 14px;
+      border-right: 1px solid var(--border);
+      margin-right: 6px;
+    }
+    .timeline-item:last-child {
+      border-right-color: transparent;
+      padding-bottom: 0;
+    }
+    .timeline-dot {
+      position: absolute;
+      right: -5.5px;
+      top: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 2px solid var(--bg-surface);
+    }
+
+    /* Calendar Grid */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-weekday {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 0;
+    }
+
+    .cal-cell {
+      min-height: 60px;
+      padding: 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .cal-cell:hover { background: var(--bg-recessed); }
+    .cal-cell.today { border-color: var(--brand); border-width: 1.5px; }
+    .cal-cell.selected {
+      background: var(--brand);
+      color: var(--brand-fg);
+      border-color: var(--brand);
+    }
+
+    .cal-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 4px;
+    }
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(19, 22, 20, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--brand);
+      color: var(--brand-fg);
+      border: 1px solid var(--brand-border);
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .chart-wrap { position: relative; width: 100%; height: 240px; }
+    .chart-wrap-sm { position: relative; width: 100%; height: 210px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .swatch-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .swatch.selected {
+      border-color: var(--text-primary);
+      transform: scale(1.08);
+    }
+
+    .cat-pick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-height: 170px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .cat-pick-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-recessed);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: right;
+    }
+    .cat-pick-item.selected {
+      background: var(--brand);
+      color: var(--brand-fg);
+      border-color: var(--brand);
+    }
+
+    .text-pos { color: var(--positive); }
+    .text-neg { color: var(--negative); }
+    .text-warn { color: var(--warning); }
+    .text-sec { color: var(--text-secondary); }
+    .text-muted { color: var(--text-muted); }
+
+    /* Print Styles for Monthly Report */
+    @media print {
+      .sidebar, .mobile-header, .bottom-nav-wrap, .mobile-fab, .no-print { display: none !important; }
+      .workspace { margin-right: 0 !important; }
+      .main-content { padding: 0 !important; max-width: 100% !important; }
+      body { background: #FFFFFF !important; color: #111111 !important; }
+      .card { border: 1px solid #CCCCCC !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- DESKTOP RTL SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-lockup">
+          <div class="brand-emblem">M</div>
+          <div>
+            <div class="brand-wordmark">MONO</div>
+            <div class="brand-sub">مدیریت هوشمند مالی</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" id="sidebarNav"></nav>
+
+        <button class="btn btn-primary" style="width:100%;margin-top:20px;height:42px;" onclick="openTransactionModal()">
+          <span id="sidebarPlusIcon"></span>
+          <span>ثبت تراکنش سریع</span>
+        </button>
+      </div>
+
+      <div>
+        <div class="sidebar-balance-badge">
+          <div class="section-eyebrow">موجودی کل حساب‌ها</div>
+          <div class="tabular" id="sidebarTotalBal" style="font-size:16px;font-weight:800;margin-top:3px;">—</div>
+        </div>
+        <div class="row-between">
+          <button class="btn btn-sm btn-secondary" style="flex:1;" onclick="toggleTheme()">
+            <span id="sidebarThemeIcon"></span>
+            <span id="sidebarThemeLabel">حالت شب</span>
+          </button>
+          <button class="icon-btn" onclick="openNotificationsModal()" title="هشدارها و یادآورها">
+            <span id="sidebarBellIcon"></span>
+            <span class="badge-dot" id="sidebarNotifBadge" style="display:none;">۰</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+      <!-- MOBILE HEADER -->
+      <header class="mobile-header">
+        <div class="brand-lockup">
+          <div class="brand-emblem" style="width:30px;height:30px;font-size:13px;">M</div>
+          <span class="brand-wordmark" style="font-size:15px;">MONO</span>
+        </div>
+        <div class="row-gap" style="gap:8px;">
+          <button class="icon-btn" onclick="openNotificationsModal()" aria-label="هشدارها">
+            <span id="mobileBellIcon"></span>
+            <span class="badge-dot" id="mobileNotifBadge" style="display:none;">۰</span>
+          </button>
+          <button class="icon-btn" onclick="toggleTheme()" aria-label="تغییر پوسته">
+            <span id="mobileThemeIcon"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- DYNAMIC CONTENT -->
+      <main class="main-content" id="appMain"></main>
+    </div>
+  </div>
+
+  <!-- MOBILE QUICK ADD -->
+  <button class="mobile-fab" onclick="openTransactionModal()">
+    <span id="fabPlusIcon"></span>
+    <span>ثبت سریع</span>
+  </button>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <div class="bottom-nav-wrap">
+    <nav class="bottom-nav" id="bottomNav"></nav>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-panel" id="modalPanel"></div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    /* ==========================================================================
+       1. INLINE SVG ICON LIBRARY (CRISP EDITORIAL STROKE 1.75)
+       ========================================================================== */
+    const ICONS = {
+      home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>',
+      tx: '<path d="M7 16V4m0 0-3 3m3-3 3 3"/><path d="M17 8v12m0 0 3-3m-3 3-3-3"/>',
+      chart: '<path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 10v8"/><path d="M17 6v12"/>',
+      calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+      settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      minus: '<path d="M5 12h14"/>',
+      x: '<path d="M18 6 6 18M6 6l12 12"/>',
+      bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+      moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+      chevRight: '<path d="m9 18 6-6-6-6"/>',
+      chevLeft: '<path d="m15 18-6-6 6-6"/>',
+      food: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+      bag: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+      car: '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9L18 10l-2-4H8L6 10l-2.5 1.1C2.7 11.3 2 12.1 2 13v3c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+      zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+      film: '<rect x="2" y="2" width="20" height="20" rx="2.18"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/>',
+      heart: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+      shirt: '<path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23Z"/>',
+      repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+      book: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+      layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+      wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+      briefcase: '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+      trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+      gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>',
+      tag: '<path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/>',
+      filter: '<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+      print: '<polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+      info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'
+    };
+
+    function icon(name, size = 18) {
+      const path = ICONS[name] || ICONS.tag;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block;vertical-align:middle;flex-shrink:0;">${path}</svg>`;
+    }
+
+    /* ==========================================================================
+       2. PERSIAN DIGITS & JALALI (SHAMSI) CALENDAR ENGINE
+       ========================================================================== */
+    const FA_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+
+    function toFaDigits(val) {
+      if (val == null) return '';
+      return String(val).replace(/\d/g, d => FA_DIGITS[Number(d)]);
+    }
+
+    function toEnDigits(val) {
+      if (val == null) return '';
+      return String(val)
+        .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+        .replace(/[,،\s]/g, '');
+    }
+
+    function parseNum(val) {
+      const cleaned = toEnDigits(val);
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    const JALALI_MONTHS = [
+      'فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+      'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'
+    ];
+
+    const JALALI_WEEKDAYS_SHORT = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+    const JALALI_WEEKDAYS_FULL = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه'];
+
+    function gregorianToJalali(gy, gm, gd) {
+      const g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+      let jy = (gy <= 1600) ? 0 : 979;
+      gy -= (gy <= 1600) ? 621 : 1600;
+      const gy2 = (gm > 2) ? (gy + 1) : gy;
+      let days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+      jy += 33 * Math.floor(days / 12053);
+      days %= 12053;
+      jy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) {
+        jy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+      }
+      const jm = (days < 186) ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
+      const jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+      return { jy, jm, jd };
+    }
+
+    function jalaliToGregorian(jy, jm, jd) {
+      let gy = (jy <= 979) ? 621 : 1600;
+      jy -= (jy <= 979) ? 0 : 979;
+      let days = (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + 78 + jd + ((jm < 7) ? (jm - 1) * 31 : ((jm - 7) * 30) + 186);
+      gy += 400 * Math.floor(days / 146097);
+      days %= 146097;
+      if (days > 36524) {
+        gy += 100 * Math.floor(--days / 36524);
+        days %= 36524;
+        if (days >= 365) days++;
+      }
+      gy += 4 * Math.floor(days / 1461);
+      days %= 1461;
+      if (days > 365) {
+        gy += Math.floor((days - 1) / 365);
+        days = (days - 1) % 365;
+      }
+      let gd = days + 1;
+      const sal_a = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      let gm = 0;
+      for (gm = 0; gm < 13; gm++) {
+        const v = sal_a[gm];
+        if (gd <= v) break;
+        gd -= v;
+      }
+      return { gy, gm, gd };
+    }
+
+    function isJalaliLeap(jy) {
+      const g1 = jalaliToGregorian(jy, 12, 29);
+      const next = new Date(g1.gy, g1.gm - 1, g1.gd + 1);
+      const jNext = gregorianToJalali(next.getFullYear(), next.getMonth() + 1, next.getDate());
+      return jNext.jm === 12 && jNext.jd === 30;
+    }
+
+    function jalaliMonthLength(jy, jm) {
+      if (jm <= 6) return 31;
+      if (jm <= 11) return 30;
+      return isJalaliLeap(jy) ? 30 : 29;
+    }
+
+    const pad2 = n => String(n).padStart(2, '0');
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function isoToJalali(iso) {
+      if (!iso || typeof iso !== 'string') return isoToJalali(todayISO());
+      const [gy, gm, gd] = iso.split('-').map(Number);
+      return gregorianToJalali(gy, gm, gd);
+    }
+
+    function jalaliToIso(jy, jm, jd) {
+      const maxD = jalaliMonthLength(jy, jm);
+      const g = jalaliToGregorian(jy, jm, Math.min(jd, maxD));
+      return `${g.gy}-${pad2(g.gm)}-${pad2(g.gd)}`;
+    }
+
+    function addDaysISO(iso, days) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      return `${dt.getFullYear()}-${pad2(dt.getMonth() + 1)}-${pad2(dt.getDate())}`;
+    }
+
+    function shiftJalaliYM(jy, jm, delta) {
+      const total = (jy * 12) + (jm - 1) + delta;
+      const ny = Math.floor(total / 12);
+      const nm = (total % 12) + 1;
+      return { jy: ny, jm: nm };
+    }
+
+    function addJalaliMonthsISO(iso, deltaMonths) {
+      const j = isoToJalali(iso);
+      const shifted = shiftJalaliYM(j.jy, j.jm, deltaMonths);
+      return jalaliToIso(shifted.jy, shifted.jm, j.jd);
+    }
+
+    function jymKey(jy, jm) {
+      return `J${jy}-${pad2(jm)}`;
+    }
+
+    function jalaliMonthRangeISO(jy, jm) {
+      const start = jalaliToIso(jy, jm, 1);
+      const end = jalaliToIso(jy, jm, jalaliMonthLength(jy, jm));
+      return { start, end };
+    }
+
+    function formatDateFa(iso) {
+      if (!iso) return '—';
+      const fmt = state.settings.dateFormat || 'shamsi_full';
+      if (fmt === 'gregorian') return toFaDigits(iso);
+      const j = isoToJalali(iso);
+      if (fmt === 'shamsi_num') return toFaDigits(`${j.jy}/${pad2(j.jm)}/${pad2(j.jd)}`);
+      return `${toFaDigits(j.jd)} ${JALALI_MONTHS[j.jm - 1]} ${toFaDigits(j.jy)}`;
+    }
+
+    function escapeHtml(str) {
+      if (str == null) return '';
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    const uid = (p = 'id') => `${p}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+
+    /* ==========================================================================
+       3. CONSTANTS, CURRENCIES & DEFAULT PERSIAN CATEGORIES
+       ========================================================================== */
+    const STORAGE_KEY = 'mono_finance_v1';
+
+    const CURRENCY_PRESETS = {
+      TOMAN: { code: 'TOMAN', symbol: 'تومان', position: 'suffix', decimals: 0 },
+      RIAL:  { code: 'RIAL',  symbol: 'ریال',  position: 'suffix', decimals: 0 },
+      USD:   { code: 'USD',   symbol: '$',     position: 'prefix', decimals: 2 },
+      EUR:   { code: 'EUR',   symbol: '€',     position: 'prefix', decimals: 2 }
+    };
+
+    const PAYMENT_METHODS = [
+      'کارت بانکی', 'کارت به کارت', 'نقدی', 'انتقال بانکی', 'کیف پول دیجیتال'
+    ];
+
+    const EDITORIAL_COLORS = [
+      '#1E6B52', '#567565', '#B84D35', '#B8812E', '#52646B',
+      '#2E6F73', '#8C5E3C', '#6B5B7B', '#4A6B46', '#7A4E4E'
+    ];
+
+    const ICON_OPTIONS = [
+      ['food', 'خوراک'], ['bag', 'خرید'], ['car', 'حمل‌ونقل'], ['zap', 'قبوض'],
+      ['film', 'تفریح'], ['heart', 'سلامت'], ['shirt', 'پوشاک'], ['repeat', 'اشتراک'],
+      ['book', 'آموزش'], ['layers', 'اقساط'], ['home', 'مسکن'], ['briefcase', 'حقوق'],
+      ['trend', 'سرمایه‌گذاری'], ['gift', 'هدیه'], ['wallet', 'کیف پول'], ['tag', 'سایر']
+    ];
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat_food', name: 'خوراک و سوپرمارکت', type: 'expense', color: '#1E6B52', icon: 'food' },
+      { id: 'cat_shopping', name: 'خرید', type: 'expense', color: '#8C5E3C', icon: 'bag' },
+      { id: 'cat_transport', name: 'حمل‌ونقل', type: 'expense', color: '#52646B', icon: 'car' },
+      { id: 'cat_bills', name: 'قبوض و آب‌وبرق', type: 'expense', color: '#B8812E', icon: 'zap' },
+      { id: 'cat_entertainment', name: 'تفریح و سرگرمی', type: 'expense', color: '#6B5B7B', icon: 'film' },
+      { id: 'cat_healthcare', name: 'سلامت و درمان', type: 'expense', color: '#B84D35', icon: 'heart' },
+      { id: 'cat_clothing', name: 'پوشاک', type: 'expense', color: '#2E6F73', icon: 'shirt' },
+      { id: 'cat_subscriptions', name: 'اشتراک‌ها', type: 'expense', color: '#567565', icon: 'repeat' },
+      { id: 'cat_education', name: 'آموزش', type: 'expense', color: '#4A6B46', icon: 'book' },
+      { id: 'cat_installments', name: 'اقساط', type: 'expense', color: '#7A4E4E', icon: 'layers' },
+      { id: 'cat_housing', name: 'مسکن و اجاره', type: 'expense', color: '#163A2F', icon: 'home' },
+      { id: 'cat_other', name: 'سایر', type: 'expense', color: '#7B827C', icon: 'tag' },
+      // Income
+      { id: 'cat_salary', name: 'حقوق و دستمزد', type: 'income', color: '#1E6B52', icon: 'briefcase' },
+      { id: 'cat_freelance', name: 'پروژه و کار آزاد', type: 'income', color: '#2E6F73', icon: 'trend' },
+      { id: 'cat_investments', name: 'سود و سرمایه‌گذاری', type: 'income', color: '#4A6B46', icon: 'trend' },
+      { id: 'cat_gift', name: 'هدیه و واریزی', type: 'income', color: '#B8812E', icon: 'gift' },
+      { id: 'cat_other_inc', name: 'سایر درآمدها', type: 'income', color: '#567565', icon: 'wallet' }
+    ];
+
+    /* ==========================================================================
+       4. STATE, DEMO DATA & SAFE MIGRATION
+       ========================================================================== */
+    const todayJ = isoToJalali(todayISO());
+
+    let ui = {
+      activeTab: 'home',
+      analyticsSub: 'insights',
+      calendarSub: 'calendar',
+      selectedJY: todayJ.jy,
+      selectedJM: todayJ.jm,
+      selectedCalDate: todayISO(),
+      analyticsMonths: 6,
+      forecastOptionalOverride: null,
+      installmentFilter: 'all',
+      showAvailableBreakdown: false,
+      analyticsInspect: null,
+      txFilters: {
+        search: '',
+        type: 'all',
+        categoryId: 'all',
+        accountId: 'all',
+        dateFrom: '',
+        dateTo: '',
+        minAmount: '',
+        maxAmount: '',
+        sort: 'newest',
+        showAdvanced: false
+      }
+    };
+
+    let activeCharts = [];
+    function destroyCharts() {
+      activeCharts.forEach(c => { try { c.destroy(); } catch (e) {} });
+      activeCharts = [];
+    }
+
+    function createEmptyState() {
+      return {
+        settings: {
+          theme: 'light',
+          currency: { ...CURRENCY_PRESETS.TOMAN },
+          dateFormat: 'shamsi_full',
+          budgetAlertThreshold: 80,
+          reminderDaysBefore: 4,
+          isDemoData: false
+        },
+        accounts: [
+          { id: 'acc_main', name: 'حساب اصلی بانکی', type: 'بانکی', initialBalance: 0, color: '#1E6B52' }
+        ],
+        categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
+        transactions: [],
+        budgets: {},
+        installments: [],
+        recurring: []
+      };
+    }
+
+    function createDemoState() {
+      const curJY = todayJ.jy, curJM = todayJ.jm;
+      const prev1 = shiftJalaliYM(curJY, curJM, -1);
+      const prev2 = shiftJalaliYM(curJY, curJM, -2);
+      const next1 = shiftJalaliYM(curJY, curJM, 1);
+
+      const dIn = (jy, jm, day) => jalaliToIso(jy, jm, Math.min(day, jalaliMonthLength(jy, jm)));
+      const today = todayISO();
+
+      return {
+        settings: {
+          theme: 'light',
+          currency: { ...CURRENCY_PRESETS.TOMAN },
+          dateFormat: 'shamsi_full',
+          budgetAlertThreshold: 80,
+          reminderDaysBefore: 5,
+          isDemoData: true
+        },
+        accounts: [
+          { id: 'acc_mellat', name: 'کارت بانک ملت', type: 'بانکی', initialBalance: 26500000, color: '#1E6B52' },
+          { id: 'acc_saman', name: 'حساب پس‌انداز سامان', type: 'پس‌انداز', initialBalance: 48000000, color: '#2E6F73' },
+          { id: 'acc_cash', name: 'کیف پول نقدی', type: 'نقدی', initialBalance: 2400000, color: '#B8812E' }
+        ],
+        categories: DEFAULT_CATEGORIES.map(c => ({ ...c })),
+        transactions: [
+          // Current Shamsi Month
+          { id: 'tx_1', type: 'income', amount: 38000000, date: dIn(curJY, curJM, 1), time: '۱۰:۱۵', categoryId: 'cat_salary', description: 'واریز حقوق ماهانه', paymentMethod: 'انتقال بانکی', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_2', type: 'expense', amount: 11000000, date: dIn(curJY, curJM, 2), time: '۱۱:۳۰', categoryId: 'cat_housing', description: 'اجاره ماهانه منزل', paymentMethod: 'کارت به کارت', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_3', type: 'transfer', amount: 6000000, date: dIn(curJY, curJM, 3), time: '۱۲:۰۰', categoryId: null, description: 'انتقال به حساب پس‌انداز', paymentMethod: 'انتقال بانکی', accountId: 'acc_mellat', toAccountId: 'acc_saman', notes: 'پس‌انداز ماهانه' },
+          { id: 'tx_4', type: 'expense', amount: 2150000, date: dIn(curJY, curJM, 4), time: '۱۸:۴۰', categoryId: 'cat_food', description: 'خرید هفتگی سوپرمارکت و میوه', paymentMethod: 'کارت بانکی', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_5', type: 'expense', amount: 890000, date: dIn(curJY, curJM, 6), time: '۱۵:۱۰', categoryId: 'cat_bills', description: 'قبض برق و اینترنت فیبر نوری', paymentMethod: 'کیف پول دیجیتال', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_6', type: 'income', amount: 7500000, date: dIn(curJY, curJM, 8), time: '۱۶:۲۰', categoryId: 'cat_freelance', description: 'تسویه پروژه طراحی رابط کاربری', paymentMethod: 'انتقال بانکی', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_7', type: 'expense', amount: 1680000, date: dIn(curJY, curJM, 10), time: '۲۰:۱۵', categoryId: 'cat_food', description: 'شام در رستوران با دوستان', paymentMethod: 'کارت بانکی', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_8', type: 'expense', amount: 2600000, date: dIn(curJY, curJM, 12), time: '۱۷:۰۰', categoryId: 'cat_shopping', description: 'خرید لوازم جانبی میز کار', paymentMethod: 'کارت بانکی', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_9', type: 'expense', amount: 650000, date: dIn(curJY, curJM, 14), time: '۰۹:۲۰', categoryId: 'cat_transport', description: 'بنزین و اسنپ شهری', paymentMethod: 'نقدی', accountId: 'acc_cash', notes: '' },
+          { id: 'tx_10', type: 'expense', amount: 1450000, date: dIn(curJY, curJM, 16), time: '۱۹:۰۰', categoryId: 'cat_entertainment', description: 'بلیط سینما و کافه', paymentMethod: 'کارت بانکی', accountId: 'acc_mellat', notes: '' },
+
+          // Previous Shamsi Month
+          { id: 'tx_p1', type: 'income', amount: 36000000, date: dIn(prev1.jy, prev1.jm, 1), time: '۱۰:۰۰', categoryId: 'cat_salary', description: 'واریز حقوق ماهانه', paymentMethod: 'انتقال بانکی', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_p2', type: 'expense', amount: 11000000, date: dIn(prev1.jy, prev1.jm, 2), time: '۱۱:۰۰', categoryId: 'cat_housing', description: 'اجاره ماهانه منزل', paymentMethod: 'کارت به کارت', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_p3', type: 'expense', amount: 4800000, date: dIn(prev1.jy, prev1.jm, 9), time: '۱۸:۰۰', categoryId: 'cat_food', description: 'خریدهای خواربار و رستوران', paymentMethod: 'کارت بانکی', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_p4', type: 'expense', amount: 3400000, date: dIn(prev1.jy, prev1.jm, 15), time: '۱۴:۳۰', categoryId: 'cat_clothing', description: 'خرید پالتو و کفش', paymentMethod: 'کارت بانکی', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_p5', type: 'expense', amount: 2800000, date: dIn(prev1.jy, prev1.jm, 20), time: '۱۲:۰۰', categoryId: 'cat_installments', description: 'قسط لپ‌تاپ (قسط ۵)', paymentMethod: 'انتقال بانکی', accountId: 'acc_mellat', notes: '' },
+
+          // 2 Months Ago
+          { id: 'tx_p6', type: 'income', amount: 35000000, date: dIn(prev2.jy, prev2.jm, 1), time: '۱۰:۰۰', categoryId: 'cat_salary', description: 'واریز حقوق ماهانه', paymentMethod: 'انتقال بانکی', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_p7', type: 'expense', amount: 11000000, date: dIn(prev2.jy, prev2.jm, 2), time: '۱۱:۰۰', categoryId: 'cat_housing', description: 'اجاره ماهانه منزل', paymentMethod: 'کارت به کارت', accountId: 'acc_mellat', notes: '' },
+          { id: 'tx_p8', type: 'expense', amount: 4200000, date: dIn(prev2.jy, prev2.jm, 11), time: '۱۷:۳۰', categoryId: 'cat_food', description: 'سوپرمارکت و قهوه', paymentMethod: 'کارت بانکی', accountId: 'acc_mellat', notes: '' }
+        ],
+        budgets: {
+          [jymKey(curJY, curJM)]: {
+            cat_food: 5000000,
+            cat_shopping: 3000000,
+            cat_entertainment: 2000000,
+            cat_transport: 1500000,
+            cat_bills: 1500000
+          }
+        },
+        installments: [
+          {
+            id: 'inst_1',
+            title: 'قسط لپ‌تاپ مک‌بوک',
+            obligationType: 'قسط خرید',
+            perPaymentAmount: 2800000,
+            totalInstallments: 12,
+            paidInstallments: 5,
+            nextDueDate: addDaysISO(today, 3),
+            accountId: 'acc_mellat',
+            categoryId: 'cat_installments',
+            notes: 'اقساط ماهانه بدون سود'
+          },
+          {
+            id: 'inst_2',
+            title: 'وام لوازم خانگی',
+            obligationType: 'وام بانکی',
+            perPaymentAmount: 3500000,
+            totalInstallments: 18,
+            paidInstallments: 9,
+            nextDueDate: dIn(next1.jy, next1.jm, 10),
+            accountId: 'acc_mellat',
+            categoryId: 'cat_installments',
+            notes: ''
+          },
+          {
+            id: 'inst_3',
+            title: 'بیمه تکمیلی سالانه',
+            obligationType: 'قبض و تعهد',
+            perPaymentAmount: 1200000,
+            totalInstallments: 4,
+            paidInstallments: 2,
+            nextDueDate: addDaysISO(today, -2),
+            accountId: 'acc_mellat',
+            categoryId: 'cat_healthcare',
+            notes: 'قسط سوم'
+          }
+        ],
+        recurring: [
+          {
+            id: 'rec_1',
+            title: 'اجاره ماهانه منزل',
+            type: 'expense',
+            amount: 11000000,
+            frequency: 'monthly',
+            nextDueDate: dIn(next1.jy, next1.jm, 2),
+            categoryId: 'cat_housing',
+            accountId: 'acc_mellat',
+            active: true
+          },
+          {
+            id: 'rec_2',
+            title: 'اشتراک اینترنت و فضای ابری',
+            type: 'expense',
+            amount: 1000000,
+            frequency: 'monthly',
+            nextDueDate: dIn(next1.jy, next1.jm, 7),
+            categoryId: 'cat_subscriptions',
+            accountId: 'acc_mellat',
+            active: true
+          },
+          {
+            id: 'rec_3',
+            title: 'حقوق ماهانه',
+            type: 'income',
+            amount: 38000000,
+            frequency: 'monthly',
+            nextDueDate: dIn(next1.jy, next1.jm, 1),
+            categoryId: 'cat_salary',
+            accountId: 'acc_mellat',
+            active: true
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const keys = [STORAGE_KEY, 'mono_finance_data', 'mono_state'];
+        let raw = null;
+        for (const k of keys) {
+          const v = localStorage.getItem(k);
+          if (v) { raw = v; break; }
+        }
+        if (!raw) {
+          const demo = createDemoState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(demo));
+          return demo;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.accounts)) return createDemoState();
+        // Ensure Persian currency symbol if migrating from English TOMAN
+        if (parsed.settings && parsed.settings.currency && parsed.settings.currency.symbol === 'Toman') {
+          parsed.settings.currency.symbol = 'تومان';
+        }
+        if (!parsed.settings.dateFormat || !['shamsi_full', 'shamsi_num', 'gregorian'].includes(parsed.settings.dateFormat)) {
+          parsed.settings.dateFormat = 'shamsi_full';
+        }
+        return parsed;
+      } catch (e) {
+        return createDemoState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { showToast('فضای ذخیره‌سازی پر است. لطفاً فایل پشتیبان تهیه کنید.'); }
+    }
+
+    /* ==========================================================================
+       5. FORMATTING & FINANCIAL ENGINE (100% ACCURACY)
+       ========================================================================== */
+    function formatMoney(amount, showSign = false) {
+      const cur = state.settings.currency || CURRENCY_PRESETS.TOMAN;
+      const num = Number(amount) || 0;
+      const abs = Math.abs(num);
+      const formatted = abs.toLocaleString('en-US', {
+        minimumFractionDigits: cur.decimals,
+        maximumFractionDigits: cur.decimals
+      });
+      const faNum = toFaDigits(formatted);
+      const sign = num < 0 ? '−' : (showSign && num > 0 ? '+' : '');
+      if (cur.position === 'prefix') return `${sign}${cur.symbol}${faNum}`;
+      return `${sign}${faNum} ${cur.symbol}`;
+    }
+
+    function getCategory(id) {
+      return state.categories.find(c => c.id === id) || { name: 'دسته‌بندی نشده', color: '#7B827C', icon: 'tag' };
+    }
+
+    function getAccount(id) {
+      return state.accounts.find(a => a.id === id) || { name: 'حساب نامشخص', type: 'بانکی', color: '#567565' };
+    }
+
+    function getAccountBalance(accountId) {
+      const acc = state.accounts.find(a => a.id === accountId);
+      if (!acc) return 0;
+      let bal = Number(acc.initialBalance) || 0;
+      for (const tx of state.transactions) {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'income' && tx.accountId === accountId) bal += amt;
+        else if (tx.type === 'expense' && tx.accountId === accountId) bal -= amt;
+        else if (tx.type === 'transfer') {
+          if (tx.accountId === accountId) bal -= amt;
+          if (tx.toAccountId === accountId) bal += amt;
+        }
+      }
+      return bal;
+    }
+
+    function getTotalBalance() {
+      return state.accounts.reduce((s, a) => s + getAccountBalance(a.id), 0);
+    }
+
+    function getInstallmentStatus(inst) {
+      if (inst.paidInstallments >= inst.totalInstallments) return 'completed';
+      if (inst.nextDueDate < todayISO()) return 'overdue';
+      return 'upcoming';
+    }
+
+    function getConfirmedObligationsBreakdown() {
+      const curEnd = jalaliMonthRangeISO(todayJ.jy, todayJ.jm).end;
+      const today = todayISO();
+      let overdueAmount = 0;
+      let upcomingAmount = 0;
+      const items = [];
+
+      for (const inst of state.installments) {
+        const st = getInstallmentStatus(inst);
+        if (st === 'completed') continue;
+        if (inst.nextDueDate <= curEnd) {
+          const amt = Number(inst.perPaymentAmount) || 0;
+          if (inst.nextDueDate < today) overdueAmount += amt;
+          else upcomingAmount += amt;
+          items.push({ title: inst.title, dueDate: inst.nextDueDate, amount: amt, status: st, kind: 'قسط' });
+        }
+      }
+
+      for (const rec of state.recurring) {
+        if (!rec.active || rec.type !== 'expense') continue;
+        if (rec.nextDueDate <= curEnd) {
+          const amt = Number(rec.amount) || 0;
+          const isOver = rec.nextDueDate < today;
+          if (isOver) overdueAmount += amt;
+          else upcomingAmount += amt;
+          items.push({ title: rec.title, dueDate: rec.nextDueDate, amount: amt, status: isOver ? 'overdue' : 'upcoming', kind: 'دوره‌ای' });
+        }
+      }
+
+      return {
+        total: overdueAmount + upcomingAmount,
+        overdueAmount,
+        upcomingAmount,
+        items: items.sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+      };
+    }
+
+    function getAvailableBalance() {
+      return getTotalBalance() - getConfirmedObligationsBreakdown().total;
+    }
+
+    function getTransactionsForJalaliMonth(jy, jm) {
+      const { start, end } = jalaliMonthRangeISO(jy, jm);
+      return state.transactions.filter(t => t.date >= start && t.date <= end);
+    }
+
+    function getJalaliMonthStats(jy, jm) {
+      const txs = getTransactionsForJalaliMonth(jy, jm);
+      let income = 0, expense = 0;
+      for (const t of txs) {
+        if (t.type === 'income') income += Number(t.amount) || 0;
+        else if (t.type === 'expense') expense += Number(t.amount) || 0;
+      }
+      const savings = income - expense;
+      const savingsRate = income > 0 ? (savings / income) * 100 : 0;
+
+      const prev = shiftJalaliYM(jy, jm, -1);
+      const prevTxs = getTransactionsForJalaliMonth(prev.jy, prev.jm);
+      const prevExpense = prevTxs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
+
+      let expenseChangePct = 0;
+      if (prevExpense > 0) expenseChangePct = ((expense - prevExpense) / prevExpense) * 100;
+      else if (expense > 0) expenseChangePct = 100;
+
+      return { income, expense, savings, savingsRate, prevExpense, expenseChangePct, txs };
+    }
+
+    function getMonthBudgetSummary(jy, jm) {
+      const key = jymKey(jy, jm);
+      const monthBudgets = state.budgets[key] || {};
+      const txs = getTransactionsForJalaliMonth(jy, jm).filter(t => t.type === 'expense');
+      const spentByCat = {};
+      for (const tx of txs) {
+        spentByCat[tx.categoryId] = (spentByCat[tx.categoryId] || 0) + (Number(tx.amount) || 0);
+      }
+      let totalAllocated = 0, totalSpent = 0;
+      const items = Object.entries(monthBudgets).map(([catId, lim]) => {
+        const allocated = Number(lim) || 0;
+        const spent = spentByCat[catId] || 0;
+        const remaining = allocated - spent;
+        const pct = allocated > 0 ? (spent / allocated) * 100 : 0;
+        totalAllocated += allocated;
+        totalSpent += spent;
+        return { categoryId: catId, category: getCategory(catId), allocated, spent, remaining, pct };
+      }).sort((a, b) => b.pct - a.pct);
+
+      return {
+        totalAllocated,
+        totalSpent,
+        totalRemaining: totalAllocated - totalSpent,
+        totalPct: totalAllocated > 0 ? (totalSpent / totalAllocated) * 100 : 0,
+        items
+      };
+    }
+
+    function getNextJalaliMonthScheduledSummary() {
+      const next = shiftJalaliYM(todayJ.jy, todayJ.jm, 1);
+      const { start, end } = jalaliMonthRangeISO(next.jy, next.jm);
+      let count = 0, total = 0;
+
+      for (const inst of state.installments) {
+        if (inst.paidInstallments >= inst.totalInstallments) continue;
+        if ((inst.nextDueDate >= start && inst.nextDueDate <= end) || (inst.nextDueDate < start && (inst.totalInstallments - inst.paidInstallments) > 1)) {
+          count++;
+          total += Number(inst.perPaymentAmount) || 0;
+        }
+      }
+      for (const rec of state.recurring) {
+        if (!rec.active || rec.type !== 'expense') continue;
+        if (rec.frequency === 'monthly' || (rec.nextDueDate >= start && rec.nextDueDate <= end)) {
+          count++;
+          total += Number(rec.amount) || 0;
+        }
+      }
+      return { count, total, monthName: JALALI_MONTHS[next.jm - 1] };
+    }
+
+    function getAlerts() {
+      const alerts = [];
+      const today = todayISO();
+      const lead = Number(state.settings.reminderDaysBefore) || 4;
+      const soon = addDaysISO(today, lead);
+      const threshold = Number(state.settings.budgetAlertThreshold) || 80;
+
+      for (const inst of state.installments) {
+        if (inst.paidInstallments >= inst.totalInstallments) continue;
+        if (inst.nextDueDate < today) {
+          alerts.push({ level: 'negative', title: `قسط معوق: ${inst.title}`, detail: `مبلغ ${formatMoney(inst.perPaymentAmount)} با سررسید ${formatDateFa(inst.nextDueDate)}` });
+        } else if (inst.nextDueDate <= soon) {
+          alerts.push({ level: 'warning', title: `سررسید نزدیک: ${inst.title}`, detail: `مبلغ ${formatMoney(inst.perPaymentAmount)} در تاریخ ${formatDateFa(inst.nextDueDate)}` });
+        }
+      }
+      const bSum = getMonthBudgetSummary(todayJ.jy, todayJ.jm);
+      for (const b of bSum.items) {
+        if (b.pct >= 100) {
+          alerts.push({ level: 'negative', title: `فراتر از بودجه: ${b.category.name}`, detail: `${toFaDigits(Math.round(b.pct))}٪ مصرف شده (${formatMoney(b.spent)} از ${formatMoney(b.allocated)})` });
+        } else if (b.pct >= threshold) {
+          alerts.push({ level: 'warning', title: `نزدیک سقف بودجه: ${b.category.name}`, detail: `${toFaDigits(Math.round(b.pct))}٪ مصرف شده (${formatMoney(b.remaining)} باقی‌مانده)` });
+        }
+      }
+      return alerts;
+    }
+
+    /* ==========================================================================
+       6. SHAMSI DATE PICKER COMPONENT
+       ========================================================================== */
+    function renderShamsiPickerHTML(prefix, isoValue) {
+      const j = isoToJalali(isoValue || todayISO());
+      const years = [];
+      for (let y = todayJ.jy - 4; y <= todayJ.jy + 4; y++) years.push(y);
+      const maxD = jalaliMonthLength(j.jy, j.jm);
+      const days = Array.from({ length: maxD }, (_, i) => i + 1);
+
+      return `
+        <input type="hidden" id="${prefix}_iso" value="${isoValue || todayISO()}" />
+        <div class="shamsi-picker">
+          <select class="select" id="${prefix}_d" onchange="syncShamsiPicker('${prefix}')">
+            ${days.map(d => `<option value="${d}" ${d === j.jd ? 'selected' : ''}>${toFaDigits(d)}</option>`).join('')}
+          </select>
+          <select class="select" id="${prefix}_m" onchange="syncShamsiPicker('${prefix}', true)">
+            ${JALALI_MONTHS.map((name, idx) => `<option value="${idx + 1}" ${idx + 1 === j.jm ? 'selected' : ''}>${name}</option>`).join('')}
+          </select>
+          <select class="select" id="${prefix}_y" onchange="syncShamsiPicker('${prefix}', true)">
+            ${years.map(y => `<option value="${y}" ${y === j.jy ? 'selected' : ''}>${toFaDigits(y)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="shamsi-quick">
+          <button type="button" class="btn btn-sm btn-secondary" onclick="setShamsiPickerISO('${prefix}', '${todayISO()}')">امروز</button>
+          <button type="button" class="btn btn-sm btn-secondary" onclick="setShamsiPickerISO('${prefix}', '${addDaysISO(todayISO(), -1)}')">دیروز</button>
+        </div>
+      `;
+    }
+
+    function syncShamsiPicker(prefix, rebuildDays = false) {
+      const yEl = document.getElementById(`${prefix}_y`);
+      const mEl = document.getElementById(`${prefix}_m`);
+      const dEl = document.getElementById(`${prefix}_d`);
+      const isoEl = document.getElementById(`${prefix}_iso`);
+      if (!yEl || !mEl || !dEl || !isoEl) return;
+
+      const jy = Number(yEl.value);
+      const jm = Number(mEl.value);
+      let jd = Number(dEl.value);
+      const maxD = jalaliMonthLength(jy, jm);
+      if (jd > maxD) jd = maxD;
+
+      if (rebuildDays) {
+        dEl.innerHTML = Array.from({ length: maxD }, (_, i) => i + 1)
+          .map(d => `<option value="${d}" ${d === jd ? 'selected' : ''}>${toFaDigits(d)}</option>`).join('');
+      }
+      isoEl.value = jalaliToIso(jy, jm, jd);
+    }
+
+    function setShamsiPickerISO(prefix, iso) {
+      const j = isoToJalali(iso);
+      const yEl = document.getElementById(`${prefix}_y`);
+      const mEl = document.getElementById(`${prefix}_m`);
+      const dEl = document.getElementById(`${prefix}_d`);
+      const isoEl = document.getElementById(`${prefix}_iso`);
+      if (!yEl) return;
+      yEl.value = j.jy;
+      mEl.value = j.jm;
+      const maxD = jalaliMonthLength(j.jy, j.jm);
+      dEl.innerHTML = Array.from({ length: maxD }, (_, i) => i + 1)
+        .map(d => `<option value="${d}" ${d === j.jd ? 'selected' : ''}>${toFaDigits(d)}</option>`).join('');
+      isoEl.value = iso;
+    }
+
+    /* ==========================================================================
+       7. TOAST, MODAL & SHELL RENDERING
+       ========================================================================== */
+    function showToast(msg) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function openModal(html) {
+      document.getElementById('modalPanel').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function openConfirmModal({ title, message, confirmLabel = 'تایید', danger = false, onConfirm }) {
+      openModal(`
+        <div class="modal-header">
+          <h3>${escapeHtml(title)}</h3>
+          <button class="icon-btn" onclick="closeModal()">${icon('x', 16)}</button>
+        </div>
+        <p class="text-sec" style="margin-bottom:20px;">${escapeHtml(message)}</p>
+        <div class="row-gap" style="justify-content:flex-end;">
+          <button class="btn btn-secondary" onclick="closeModal()">انصراف</button>
+          <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="confirmActionBtn">${escapeHtml(confirmLabel)}</button>
+        </div>
+      `);
+      document.getElementById('confirmActionBtn').onclick = () => { closeModal(); onConfirm(); };
+    }
+
+    const NAV_ITEMS = [
+      { id: 'home', label: 'خانه', icon: 'home' },
+      { id: 'transactions', label: 'تراکنش‌ها', icon: 'tx' },
+      { id: 'analytics', label: 'تحلیل مالی', icon: 'chart' },
+      { id: 'calendar', label: 'تقویم مالی', icon: 'calendar' },
+      { id: 'settings', label: 'تنظیمات', icon: 'settings' }
+    ];
+
+    function syncShell() {
+      const isDark = state.settings.theme === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+
+      if (window.Chart) {
+        Chart.defaults.font.family = 'Vazirmatn, Tahoma, sans-serif';
+      }
+
+      // Sidebar Nav
+      document.getElementById('sidebarNav').innerHTML = NAV_ITEMS.map(n => `
+        <button class="sidebar-link ${ui.activeTab === n.id ? 'active' : ''}" onclick="switchTab('${n.id}')">
+          ${icon(n.icon, 18)}
+          <span>${n.label}</span>
+        </button>
+      `).join('');
+
+      // Bottom Nav
+      document.getElementById('bottomNav').innerHTML = NAV_ITEMS.map(n => `
+        <button class="bnav-item ${ui.activeTab === n.id ? 'active' : ''}" onclick="switchTab('${n.id}')">
+          ${icon(n.icon, 20)}
+          <span>${n.label}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('sidebarPlusIcon').innerHTML = icon('plus', 17);
+      document.getElementById('fabPlusIcon').innerHTML = icon('plus', 18);
+      document.getElementById('sidebarTotalBal').textContent = formatMoney(getTotalBalance());
+
+      const tIcon = icon(isDark ? 'sun' : 'moon', 17);
+      document.getElementById('sidebarThemeIcon').innerHTML = tIcon;
+      document.getElementById('mobileThemeIcon').innerHTML = tIcon;
+      document.getElementById('sidebarThemeLabel').textContent = isDark ? 'حالت روز' : 'حالت شب';
+
+      const bell = icon('bell', 17);
+      document.getElementById('sidebarBellIcon').innerHTML = bell;
+      document.getElementById('mobileBellIcon').innerHTML = bell;
+
+      const alerts = getAlerts();
+      ['sidebarNotifBadge', 'mobileNotifBadge'].forEach(id => {
+        const b = document.getElementById(id);
+        if (alerts.length > 0) {
+          b.textContent = toFaDigits(alerts.length);
+          b.style.display = 'flex';
+        } else {
+          b.style.display = 'none';
+        }
+      });
+    }
+
+    function render() {
+      destroyCharts();
+      syncShell();
+      const main = document.getElementById('appMain');
+      if (ui.activeTab === 'home') renderHome(main);
+      else if (ui.activeTab === 'transactions') renderTransactions(main);
+      else if (ui.activeTab === 'analytics') renderAnalytics(main);
+      else if (ui.activeTab === 'calendar') renderCalendarSection(main);
+      else if (ui.activeTab === 'settings') renderSettings(main);
+    }
+
+    /* ==========================================================================
+       8. VIEW 1: HOME DASHBOARD (خانه)
+       ========================================================================== */
+    function renderHome(container) {
+      const totalBal = getTotalBalance();
+      const ob = getConfirmedObligationsBreakdown();
+      const availBal = totalBal - ob.total;
+      const stats = getJalaliMonthStats(ui.selectedJY, ui.selectedJM);
+      const budgetSum = getMonthBudgetSummary(ui.selectedJY, ui.selectedJM);
+      const nextSummary = getNextJalaliMonthScheduledSummary();
+
+      const upcomingList = state.installments
+        .filter(i => i.paidInstallments < i.totalInstallments)
+        .sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate))
+        .slice(0, 4);
+
+      const recentTxs = [...stats.txs]
+        .sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')))
+        .slice(0, 6);
+
+      const pctAbs = toFaDigits(Math.abs(stats.expenseChangePct).toFixed(0));
+      const expDeltaText = stats.expenseChangePct === 0
+        ? 'بدون تغییر نسبت به ماه قبل'
+        : (stats.expenseChangePct > 0 ? `${pctAbs}٪ افزایش نسبت به ماه قبل` : `${pctAbs}٪ کاهش نسبت به ماه قبل`);
+
+      container.innerHTML = `
+        ${state.settings.isDemoData ? `
+          <div class="demo-banner">
+            <div class="row-gap">
+              ${icon('info', 17)}
+              <span>در حال مشاهده <strong>داده‌های نمونه</strong> هستید. هر زمان خواستید می‌توانید با یک کلیک آن‌ها را پاک کنید.</span>
+            </div>
+            <button class="btn btn-sm btn-secondary" onclick="confirmClearDemoData()">حذف داده‌های آزمایشی</button>
+          </div>
+        ` : ''}
+
+        <div class="period-bar">
+          <div>
+            <div class="section-eyebrow">نمای کلی وضعیت مالی</div>
+            <h2 style="font-size:21px;margin-top:2px;">${JALALI_MONTHS[ui.selectedJM - 1]} ${toFaDigits(ui.selectedJY)}</h2>
+          </div>
+          <div class="month-picker">
+            <button onclick="shiftMonth(-1)" title="ماه قبل">${icon('chevRight', 16)}</button>
+            <span class="month-picker-label tabular" onclick="jumpToCurrentMonth()" title="بازگشت به ماه جاری">${JALALI_MONTHS[ui.selectedJM - 1]} ${toFaDigits(ui.selectedJY)}</span>
+            <button onclick="shiftMonth(1)" title="ماه بعد">${icon('chevLeft', 16)}</button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <!-- HERO FOREST GREEN BALANCE CARD -->
+          <div class="hero-card">
+            <div class="grid-2" style="align-items:center;">
+              <div>
+                <div style="font-size:12px;color:var(--brand-muted);font-weight:500;">موجودی کل</div>
+                <div class="tabular" style="font-size:32px;font-weight:800;margin-top:6px;letter-spacing:-0.01em;">
+                  ${formatMoney(totalBal)}
+                </div>
+                <div style="font-size:12px;color:var(--brand-muted);margin-top:4px;">
+                  مجموع ${toFaDigits(state.accounts.length)} حساب و کیف پول فعال
+                </div>
+                <div class="row-gap" style="margin-top:18px;flex-wrap:wrap;gap:8px;">
+                  <button class="hero-action-btn hero-action-primary" onclick="openTransactionModal(null, null, 'expense')">
+                    ${icon('minus', 15)} افزودن هزینه
+                  </button>
+                  <button class="hero-action-btn" onclick="openTransactionModal(null, null, 'income')">
+                    ${icon('plus', 15)} افزودن درآمد
+                  </button>
+                  <button class="hero-action-btn" onclick="openTransactionModal(null, null, 'transfer')">
+                    ${icon('tx', 15)} انتقال بین حساب‌ها
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-inner-panel" onclick="toggleAvailableBreakdown()">
+                <div class="row-between">
+                  <span style="font-size:12px;color:var(--brand-muted);font-weight:600;">موجودی قابل استفاده</span>
+                  <span style="font-size:11px;color:var(--brand-gold);">جزئیات محاسبه</span>
+                </div>
+                <div class="tabular" style="font-size:23px;font-weight:800;margin-top:6px;color:var(--brand-fg);">
+                  ${formatMoney(availBal)}
+                </div>
+                <div style="font-size:11.5px;color:var(--brand-muted);margin-top:3px;">
+                  پس از کسر ${formatMoney(ob.total)} تعهدات مالی تاییدشده
+                </div>
+                ${ui.showAvailableBreakdown ? `
+                  <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.14);font-size:12px;" class="stack">
+                    <div class="row-between"><span style="color:var(--brand-muted);">موجودی کل</span><span class="tabular">${formatMoney(totalBal)}</span></div>
+                    <div class="row-between"><span style="color:#F5A38C;">تعهدات معوق</span><span class="tabular" style="color:#F5A38C;">−${formatMoney(ob.overdueAmount)}</span></div>
+                    <div class="row-between"><span style="color:var(--brand-gold);">تعهدات پیش‌روی این ماه</span><span class="tabular" style="color:var(--brand-gold);">−${formatMoney(ob.upcomingAmount)}</span></div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- EDITORIAL KPI GRID (TONAL VARIATION) -->
+          <div class="grid-4">
+            <div class="card card-sm">
+              <div class="section-eyebrow">درآمد این ماه</div>
+              <div class="tabular text-pos" style="font-size:19px;font-weight:800;margin-top:6px;">${formatMoney(stats.income)}</div>
+              <div class="text-muted" style="font-size:11.5px;margin-top:4px;">${JALALI_MONTHS[ui.selectedJM - 1]} ${toFaDigits(ui.selectedJY)}</div>
+            </div>
+
+            <div class="card-recessed card-sm">
+              <div class="section-eyebrow">هزینه این ماه</div>
+              <div class="tabular text-neg" style="font-size:19px;font-weight:800;margin-top:6px;">${formatMoney(stats.expense)}</div>
+              <div style="margin-top:5px;">
+                <span class="pill ${stats.expenseChangePct > 0 ? 'pill-negative' : 'pill-positive'}">${expDeltaText}</span>
+              </div>
+            </div>
+
+            <div class="card card-sm">
+              <div class="row-between">
+                <span class="section-eyebrow">پس‌انداز این ماه</span>
+                <span class="pill ${stats.savings >= 0 ? 'pill-positive' : 'pill-negative'} tabular">${toFaDigits(stats.savingsRate.toFixed(0))}٪</span>
+              </div>
+              <div class="tabular" style="font-size:19px;font-weight:800;margin-top:6px;">${formatMoney(stats.savings, true)}</div>
+              <div class="text-muted" style="font-size:11.5px;margin-top:4px;">خالص درآمد منهای هزینه</div>
+            </div>
+
+            <div class="card-recessed card-sm">
+              <div class="row-between">
+                <span class="section-eyebrow">بودجه باقی‌مانده</span>
+                <button class="text-sec" style="font-size:11px;font-weight:600;" onclick="goToSub('analytics','budgets')">مدیریت</button>
+              </div>
+              ${budgetSum.totalAllocated > 0 ? `
+                <div class="tabular" style="font-size:19px;font-weight:800;margin-top:6px;">${formatMoney(budgetSum.totalRemaining)}</div>
+                <div class="progress-track" style="margin-top:8px;background:var(--bg-surface);">
+                  <div class="progress-fill" style="width:${Math.min(100, budgetSum.totalPct)}%;background:${budgetSum.totalPct >= 100 ? 'var(--negative)' : budgetSum.totalPct >= state.settings.budgetAlertThreshold ? 'var(--warning)' : 'var(--positive)'};"></div>
+                </div>
+              ` : `
+                <div class="text-muted" style="font-size:12.5px;margin-top:8px;">بودجه‌ای تنظیم نشده</div>
+              `}
+            </div>
+          </div>
+
+          <!-- SPENDING CHART + UPCOMING TIMELINE -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">روند هزینه‌های ماهانه</div>
+                  <div class="text-muted" style="font-size:12px;">مخارج روزانه در ${JALALI_MONTHS[ui.selectedJM - 1]} ${toFaDigits(ui.selectedJY)}</div>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <canvas id="homeSpendingChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">پرداخت‌های پیش رو</div>
+                <button class="btn btn-sm btn-ghost" onclick="goToSub('calendar','installments')">مشاهده همه</button>
+              </div>
+              <div style="padding:10px 12px;background:var(--bg-recessed);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);font-size:12.5px;margin-bottom:16px;">
+                در ماه آینده (${nextSummary.monthName}) <strong>${toFaDigits(nextSummary.count)} پرداخت برنامه‌ریزی‌شده</strong> به مجموع <strong class="tabular">${formatMoney(nextSummary.total)}</strong> دارید.
+              </div>
+              ${upcomingList.length ? upcomingList.map(inst => {
+                const st = getInstallmentStatus(inst);
+                const dotColor = st === 'overdue' ? 'var(--negative)' : 'var(--warning)';
+                return `
+                  <div class="timeline-item">
+                    <span class="timeline-dot" style="background:${dotColor};"></span>
+                    <div class="row-between">
+                      <div>
+                        <div style="font-weight:600;font-size:13.5px;">${escapeHtml(inst.title)}</div>
+                        <div class="text-muted" style="font-size:11.5px;">
+                          سررسید ${formatDateFa(inst.nextDueDate)} · ${toFaDigits(inst.paidInstallments)} از ${toFaDigits(inst.totalInstallments)} قسط
+                        </div>
+                      </div>
+                      <div class="row-gap" style="gap:8px;">
+                        <div style="text-align:left;">
+                          <div class="tabular" style="font-weight:700;font-size:13px;">${formatMoney(inst.perPaymentAmount)}</div>
+                          <span class="pill ${st === 'overdue' ? 'pill-negative' : 'pill-warning'}">${st === 'overdue' ? 'معوق' : 'پیش رو'}</span>
+                        </div>
+                        <button class="btn btn-sm btn-secondary" onclick="openPayInstallmentModal('${inst.id}')">پرداخت شد</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `<div class="empty-state">هیچ قسط یا پرداخت پیش‌رویی ثبت نشده است.</div>`}
+            </div>
+          </div>
+
+          <!-- RECENT TRANSACTIONS -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">تراکنش‌های اخیر</div>
+              <button class="btn btn-sm btn-ghost" onclick="switchTab('transactions')">همه تراکنش‌ها</button>
+            </div>
+            ${recentTxs.length ? recentTxs.map(renderTxRowHTML).join('') : `<div class="empty-state">تراکنشی در ${JALALI_MONTHS[ui.selectedJM - 1]} ثبت نشده است.</div>`}
+          </div>
+        </div>
+      `;
+
+      renderHomeSpendingChart(ui.selectedJY, ui.selectedJM);
+    }
+
+    function renderHomeSpendingChart(jy, jm) {
+      const canvas = document.getElementById('homeSpendingChart');
+      if (!canvas || !window.Chart) return;
+      const daysCount = jalaliMonthLength(jy, jm);
+      const daily = Array(daysCount).fill(0);
+      const txs = getTransactionsForJalaliMonth(jy, jm).filter(t => t.type === 'expense');
+      for (const tx of txs) {
+        const j = isoToJalali(tx.date);
+        if (j.jd >= 1 && j.jd <= daysCount) daily[j.jd - 1] += Number(tx.amount) || 0;
+      }
+
+      const isDark = state.settings.theme === 'dark';
+      const lineCol = isDark ? '#DC7A61' : '#B84D35';
+      const fillCol = isDark ? 'rgba(220,122,97,0.14)' : 'rgba(184,77,53,0.10)';
+      const gridCol = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(29,34,31,0.06)';
+      const tickCol = isDark ? '#A8B0A9' : '#4B534E';
+
+      activeCharts.push(new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels: Array.from({ length: daysCount }, (_, i) => toFaDigits(i + 1)),
+          datasets: [{
+            label: 'هزینه روزانه',
+            data: daily,
+            borderColor: lineCol,
+            backgroundColor: fillCol,
+            borderWidth: 2,
+            fill: true,
+            tension: 0.32,
+            pointRadius: 2.5,
+            pointHoverRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              rtl: true,
+              callbacks: {
+                title: ctx => `${ctx[0].label} ${JALALI_MONTHS[jm - 1]} ${toFaDigits(jy)}`,
+                label: ctx => `هزینه: ${formatMoney(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: tickCol, maxTicksLimit: 10 } },
+            y: {
+              position: 'right',
+              grid: { color: gridCol },
+              ticks: { color: tickCol, maxTicksLimit: 5, callback: v => toFaDigits(Number(v).toLocaleString('en-US')) }
+            }
+          }
+        }
+      }));
+    }
+
+    function renderTxRowHTML(tx) {
+      const isTransfer = tx.type === 'transfer';
+      const cat = isTransfer ? { name: 'انتقال بین حساب', color: '#52646B', icon: 'tx' } : getCategory(tx.categoryId);
+      const acc = getAccount(tx.accountId);
+      const toAcc = isTransfer ? getAccount(tx.toAccountId) : null;
+      const amtClass = tx.type === 'income' ? 'text-pos' : (tx.type === 'expense' ? 'text-neg' : 'text-sec');
+      const sign = tx.type === 'income' ? '+' : (tx.type === 'expense' ? '−' : '');
+
+      return `
+        <div class="tx-row" onclick="openTransactionModal('${tx.id}')">
+          <div class="row-gap" style="min-width:0;">
+            <div class="cat-badge" style="color:${cat.color};">${icon(cat.icon, 17)}</div>
+            <div style="min-width:0;">
+              <div style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                ${escapeHtml(tx.description || cat.name)}
+              </div>
+              <div class="text-muted" style="font-size:11.5px;">
+                ${isTransfer ? `${escapeHtml(acc.name)} ← ${escapeHtml(toAcc.name)}` : `${escapeHtml(cat.name)} · ${escapeHtml(acc.name)}`} · ${formatDateFa(tx.date)}
+              </div>
+            </div>
+          </div>
+          <div class="tabular ${amtClass}" style="font-weight:700;font-size:13.5px;white-space:nowrap;">
+            ${sign}${formatMoney(tx.amount)}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       9. VIEW 2: TRANSACTIONS MANAGEMENT (تراکنش‌ها)
+       ========================================================================== */
+    function getFilteredTransactions() {
+      const f = ui.txFilters;
+      const q = f.search.trim().toLowerCase();
+      const minA = f.minAmount !== '' ? parseNum(f.minAmount) : null;
+      const maxA = f.maxAmount !== '' ? parseNum(f.maxAmount) : null;
+
+      let res = state.transactions.filter(tx => {
+        if (f.type !== 'all' && tx.type !== f.type) return false;
+        if (f.categoryId !== 'all' && tx.categoryId !== f.categoryId) return false;
+        if (f.accountId !== 'all' && tx.accountId !== f.accountId && tx.toAccountId !== f.accountId) return false;
+        if (f.dateFrom && tx.date < f.dateFrom) return false;
+        if (f.dateTo && tx.date > f.dateTo) return false;
+        if (minA !== null && Number(tx.amount) < minA) return false;
+        if (maxA !== null && Number(tx.amount) > maxA) return false;
+        if (q) {
+          const cat = getCategory(tx.categoryId).name.toLowerCase();
+          const acc = getAccount(tx.accountId).name.toLowerCase();
+          const hay = `${tx.description || ''} ${tx.notes || ''} ${cat} ${acc} ${tx.paymentMethod || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (f.sort === 'oldest') res.sort((a, b) => a.date.localeCompare(b.date));
+      else if (f.sort === 'highest') res.sort((a, b) => Number(b.amount) - Number(a.amount));
+      else if (f.sort === 'lowest') res.sort((a, b) => Number(a.amount) - Number(b.amount));
+      else res.sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')));
+      return res;
+    }
+
+    function renderTransactions(container) {
+      const f = ui.txFilters;
+      const list = getFilteredTransactions();
+      let sumIn = 0, sumOut = 0;
+      list.forEach(t => {
+        if (t.type === 'income') sumIn += Number(t.amount);
+        else if (t.type === 'expense') sumOut += Number(t.amount);
+      });
+
+      const groups = {};
+      list.forEach(t => {
+        if (!groups[t.date]) groups[t.date] = [];
+        groups[t.date].push(t);
+      });
+
+      container.innerHTML = `
+        <div class="period-bar">
+          <div>
+            <div class="section-eyebrow">دفتر کل مالی</div>
+            <h2 style="font-size:21px;margin-top:2px;">تراکنش‌ها</h2>
+          </div>
+          <div class="row-gap">
+            <button class="btn btn-sm btn-secondary" onclick="exportTransactionsCSV(true)">
+              ${icon('download', 15)} خروجی CSV
+            </button>
+            <button class="btn btn-sm btn-primary" onclick="openTransactionModal()">
+              ${icon('plus', 15)} تراکنش جدید
+            </button>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card card-sm">
+            <div class="row-gap" style="flex-wrap:wrap;">
+              <input class="input" style="flex:1;min-width:200px;" placeholder="جستجو در شرح، دسته‌بندی، حساب یا یادداشت..." value="${escapeHtml(f.search)}" oninput="updateTxFilter('search', this.value)" />
+              <select class="select" style="width:auto;min-width:120px;" onchange="updateTxFilter('type', this.value)">
+                <option value="all" ${f.type === 'all' ? 'selected' : ''}>همه انواع</option>
+                <option value="expense" ${f.type === 'expense' ? 'selected' : ''}>هزینه‌ها</option>
+                <option value="income" ${f.type === 'income' ? 'selected' : ''}>درآمدها</option>
+                <option value="transfer" ${f.type === 'transfer' ? 'selected' : ''}>انتقال‌ها</option>
+              </select>
+              <button class="btn btn-secondary" onclick="toggleAdvancedFilters()">
+                ${icon('filter', 15)} فیلتر پیشرفته
+              </button>
+              <button class="btn btn-ghost" onclick="resetTxFilters()">پاک کردن</button>
+            </div>
+
+            ${f.showAdvanced ? `
+              <div class="grid-4" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle);">
+                <select class="select" onchange="updateTxFilter('categoryId', this.value)">
+                  <option value="all">همه دسته‌بندی‌ها</option>
+                  ${state.categories.map(c => `<option value="${c.id}" ${f.categoryId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+                <select class="select" onchange="updateTxFilter('accountId', this.value)">
+                  <option value="all">همه حساب‌ها</option>
+                  ${state.accounts.map(a => `<option value="${a.id}" ${f.accountId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+                </select>
+                <select class="select" onchange="updateTxFilter('sort', this.value)">
+                  <option value="newest" ${f.sort === 'newest' ? 'selected' : ''}>جدیدترین</option>
+                  <option value="oldest" ${f.sort === 'oldest' ? 'selected' : ''}>قدیمی‌ترین</option>
+                  <option value="highest" ${f.sort === 'highest' ? 'selected' : ''}>بیشترین مبلغ</option>
+                  <option value="lowest" ${f.sort === 'lowest' ? 'selected' : ''}>کمترین مبلغ</option>
+                </select>
+                <input class="input" placeholder="حداقل مبلغ" value="${escapeHtml(f.minAmount)}" onchange="updateTxFilter('minAmount', this.value)" />
+                <input class="input" placeholder="حداکثر مبلغ" value="${escapeHtml(f.maxAmount)}" onchange="updateTxFilter('maxAmount', this.value)" />
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="grid-3">
+            <div class="card card-sm">
+              <div class="section-eyebrow">تعداد تراکنش</div>
+              <div class="tabular" style="font-size:18px;font-weight:800;margin-top:4px;">${toFaDigits(list.length)} مورد</div>
+            </div>
+            <div class="card card-sm">
+              <div class="section-eyebrow">مجموع درآمد فیلترشده</div>
+              <div class="tabular text-pos" style="font-size:18px;font-weight:800;margin-top:4px;">+${formatMoney(sumIn)}</div>
+            </div>
+            <div class="card card-sm">
+              <div class="section-eyebrow">مجموع هزینه فیلترشده</div>
+              <div class="tabular text-neg" style="font-size:18px;font-weight:800;margin-top:4px;">−${formatMoney(sumOut)}</div>
+            </div>
+          </div>
+
+          <div class="card">
+            ${Object.keys(groups).length ? Object.entries(groups).map(([date, txs]) => {
+              let dayNet = 0;
+              txs.forEach(t => { if (t.type === 'income') dayNet += Number(t.amount); else if (t.type === 'expense') dayNet -= Number(t.amount); });
+              return `
+                <div style="margin-bottom:18px;">
+                  <div class="row-between" style="padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:4px;">
+                    <span class="section-eyebrow" style="font-size:12px;color:var(--text-primary);">${formatDateFa(date)}</span>
+                    <span class="tabular text-sec" style="font-size:12px;font-weight:600;">خالص روز: ${formatMoney(dayNet, true)}</span>
+                  </div>
+                  ${txs.map(renderTxRowHTML).join('')}
+                </div>
+              `;
+            }).join('') : `<div class="empty-state">تراکنشی با این فیلترها پیدا نشد.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       10. VIEW 3: ANALYTICS, BUDGETS, FORECAST & REPORTS (تحلیل مالی)
+       ========================================================================== */
+    function renderAnalytics(container) {
+      container.innerHTML = `
+        <div class="period-bar">
+          <div>
+            <div class="section-eyebrow">هوش مالی و برنامه‌ریزی</div>
+            <h2 style="font-size:21px;margin-top:2px;">تحلیل مالی</h2>
+          </div>
+          <div class="segmented">
+            <button class="segmented-btn ${ui.analyticsSub === 'insights' ? 'active' : ''}" onclick="setAnalyticsSub('insights')">نمای کلی و نمودارها</button>
+            <button class="segmented-btn ${ui.analyticsSub === 'budgets' ? 'active' : ''}" onclick="setAnalyticsSub('budgets')">بودجه‌بندی</button>
+            <button class="segmented-btn ${ui.analyticsSub === 'forecast' ? 'active' : ''}" onclick="setAnalyticsSub('forecast')">پیش‌بینی مالی</button>
+            <button class="segmented-btn ${ui.analyticsSub === 'reports' ? 'active' : ''}" onclick="setAnalyticsSub('reports')">گزارش ماهانه</button>
+          </div>
+        </div>
+        <div id="analyticsBody"></div>
+      `;
+
+      const body = document.getElementById('analyticsBody');
+      if (ui.analyticsSub === 'insights') renderInsights(body);
+      else if (ui.analyticsSub === 'budgets') renderBudgets(body);
+      else if (ui.analyticsSub === 'forecast') renderForecast(body);
+      else if (ui.analyticsSub === 'reports') renderReports(body);
+    }
+
+    function renderInsights(container) {
+      const mCount = ui.analyticsMonths;
+      const months = [];
+      for (let i = mCount - 1; i >= 0; i--) {
+        const sh = shiftJalaliYM(todayJ.jy, todayJ.jm, -i);
+        const st = getJalaliMonthStats(sh.jy, sh.jm);
+        months.push({ label: JALALI_MONTHS[sh.jm - 1], jy: sh.jy, jm: sh.jm, ...st });
+      }
+
+      const startISO = jalaliMonthRangeISO(months[0].jy, months[0].jm).start;
+      const rangeExpenses = state.transactions.filter(t => t.type === 'expense' && t.date >= startISO);
+      const totalExp = rangeExpenses.reduce((s, t) => s + Number(t.amount), 0);
+
+      const dayMap = {}, catMap = {};
+      rangeExpenses.forEach(t => {
+        dayMap[t.date] = (dayMap[t.date] || 0) + Number(t.amount);
+        catMap[t.categoryId] = (catMap[t.categoryId] || 0) + Number(t.amount);
+      });
+
+      const avgDaily = totalExp / Math.max(1, Object.keys(dayMap).length);
+      let highestDay = { date: '', amount: 0 };
+      Object.entries(dayMap).forEach(([d, a]) => { if (a > highestDay.amount) highestDay = { date: d, amount: a }; });
+
+      const catBreakdown = Object.entries(catMap)
+        .map(([catId, amount]) => ({ catId, category: getCategory(catId), amount, pct: totalExp > 0 ? (amount / totalExp) * 100 : 0 }))
+        .sort((a, b) => b.amount - a.amount);
+
+      const topCat = catBreakdown[0];
+      const curStats = getJalaliMonthStats(ui.selectedJY, ui.selectedJM);
+
+      container.innerHTML = `
+        <div class="stack">
+          <div class="segmented">
+            ${[[3, '۳ ماه اخیر'], [6, '۶ ماه اخیر'], [12, '۱۲ ماه اخیر']].map(([n, lbl]) => `
+              <button class="segmented-btn ${mCount === n ? 'active' : ''}" onclick="setAnalyticsMonths(${n})">${lbl}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid-4">
+            <div class="card card-sm">
+              <div class="section-eyebrow">میانگین هزینه روزانه</div>
+              <div class="tabular" style="font-size:17px;font-weight:800;margin-top:6px;">${formatMoney(avgDaily)}</div>
+            </div>
+            <div class="card card-sm">
+              <div class="section-eyebrow">پرهزینه‌ترین روز</div>
+              <div class="tabular" style="font-size:17px;font-weight:800;margin-top:6px;">${formatMoney(highestDay.amount)}</div>
+              <div class="text-muted" style="font-size:11px;">${highestDay.date ? formatDateFa(highestDay.date) : 'بدون داده'}</div>
+            </div>
+            <div class="card card-sm">
+              <div class="section-eyebrow">پرهزینه‌ترین دسته‌بندی</div>
+              <div style="font-size:15px;font-weight:700;margin-top:6px;">${topCat ? escapeHtml(topCat.category.name) : '—'}</div>
+              <div class="text-muted tabular" style="font-size:11px;">${topCat ? `${toFaDigits(topCat.pct.toFixed(1))}٪ از کل هزینه‌ها` : ''}</div>
+            </div>
+            <div class="card card-sm">
+              <div class="section-eyebrow">نسبت پس‌انداز این ماه</div>
+              <div class="tabular text-pos" style="font-size:17px;font-weight:800;margin-top:6px;">${toFaDigits(curStats.savingsRate.toFixed(1))}٪</div>
+            </div>
+          </div>
+
+          ${ui.analyticsInspect ? `
+            <div class="card card-sm" style="border-color:var(--brand);background:var(--sage-tint);">
+              <div class="row-between">
+                <div>
+                  <div class="section-eyebrow">جزئیات بخش انتخاب‌شده</div>
+                  <div style="font-weight:700;font-size:15px;margin-top:2px;">${escapeHtml(ui.analyticsInspect.title)}</div>
+                </div>
+                <button class="btn btn-sm btn-secondary" onclick="clearAnalyticsInspect()">بستن</button>
+              </div>
+              <div class="tabular" style="font-size:18px;font-weight:800;margin-top:6px;">${escapeHtml(ui.analyticsInspect.value)}</div>
+              <div class="text-sec" style="font-size:12px;">${escapeHtml(ui.analyticsInspect.subtitle)}</div>
+            </div>
+          ` : ''}
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">مقایسه درآمد و هزینه ماهانه</div></div>
+              <div class="chart-wrap"><canvas id="chartIncExp"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">توزیع هزینه‌ها بر اساس دسته‌بندی</div></div>
+              <div class="grid-2" style="align-items:center;">
+                <div class="chart-wrap-sm"><canvas id="chartCatDoughnut"></canvas></div>
+                <div class="stack" style="gap:8px;max-height:210px;overflow-y:auto;">
+                  ${catBreakdown.length ? catBreakdown.map(c => `
+                    <div class="row-between" style="font-size:12px;cursor:pointer;" onclick="inspectCategory('${c.catId}')">
+                      <div class="row-gap" style="gap:7px;">
+                        <span style="width:9px;height:9px;border-radius:3px;background:${c.category.color};"></span>
+                        <span>${escapeHtml(c.category.name)}</span>
+                      </div>
+                      <span class="tabular" style="font-weight:700;">${toFaDigits(c.pct.toFixed(1))}٪</span>
+                    </div>
+                  `).join('') : '<div class="text-muted">هزینه‌ای ثبت نشده است.</div>'}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">روند پس‌انداز ماهانه</div></div>
+            <div class="chart-wrap"><canvas id="chartSavings"></canvas></div>
+          </div>
+        </div>
+      `;
+
+      renderAnalyticsCharts(months, catBreakdown);
+    }
+
+    function renderAnalyticsCharts(months, catBreakdown) {
+      if (!window.Chart) return;
+      const isDark = state.settings.theme === 'dark';
+      const gridCol = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(29,34,31,0.06)';
+      const tickCol = isDark ? '#A8B0A9' : '#4B534E';
+      const posCol = isDark ? '#46A884' : '#1E6B52';
+      const negCol = isDark ? '#DC7A61' : '#B84D35';
+
+      const c1 = document.getElementById('chartIncExp');
+      if (c1) {
+        activeCharts.push(new Chart(c1, {
+          type: 'bar',
+          data: {
+            labels: months.map(m => m.label),
+            datasets: [
+              { label: 'درآمد', data: months.map(m => m.income), backgroundColor: posCol, borderRadius: 5 },
+              { label: 'هزینه', data: months.map(m => m.expense), backgroundColor: negCol, borderRadius: 5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            onClick: (_, els) => {
+              if (!els.length) return;
+              const m = months[els[0].index];
+              ui.analyticsInspect = {
+                title: `عملکرد ${m.label} ${toFaDigits(m.jy)}`,
+                value: `پس‌انداز خالص: ${formatMoney(m.savings, true)}`,
+                subtitle: `درآمد: ${formatMoney(m.income)} · هزینه: ${formatMoney(m.expense)}`
+              };
+              render();
+            },
+            plugins: {
+              legend: { rtl: true, labels: { color: tickCol } },
+              tooltip: { rtl: true, callbacks: { label: ctx => `${ctx.dataset.label}: ${formatMoney(ctx.raw)}` } }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: tickCol } },
+              y: { position: 'right', grid: { color: gridCol }, ticks: { color: tickCol, maxTicksLimit: 5, callback: v => toFaDigits(Number(v).toLocaleString('en-US')) } }
+            }
+          }
+        }));
+      }
+
+      const c2 = document.getElementById('chartCatDoughnut');
+      if (c2 && catBreakdown.length) {
+        activeCharts.push(new Chart(c2, {
+          type: 'doughnut',
+          data: {
+            labels: catBreakdown.map(c => c.category.name),
+            datasets: [{ data: catBreakdown.map(c => c.amount), backgroundColor: catBreakdown.map(c => c.category.color), borderWidth: 0 }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            onClick: (_, els) => {
+              if (!els.length) return;
+              inspectCategory(catBreakdown[els[0].index].catId);
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: { rtl: true, callbacks: { label: ctx => `${ctx.label}: ${formatMoney(ctx.raw)}` } }
+            }
+          }
+        }));
+      }
+
+      const c3 = document.getElementById('chartSavings');
+      if (c3) {
+        activeCharts.push(new Chart(c3, {
+          type: 'line',
+          data: {
+            labels: months.map(m => m.label),
+            datasets: [{
+              label: 'پس‌انداز ماهانه',
+              data: months.map(m => m.savings),
+              borderColor: posCol,
+              backgroundColor: isDark ? 'rgba(70,168,132,0.14)' : 'rgba(30,107,82,0.10)',
+              fill: true,
+              tension: 0.3,
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: { rtl: true, callbacks: { label: ctx => `پس‌انداز: ${formatMoney(ctx.raw, true)}` } }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: tickCol } },
+              y: { position: 'right', grid: { color: gridCol }, ticks: { color: tickCol, maxTicksLimit: 5, callback: v => toFaDigits(Number(v).toLocaleString('en-US')) } }
+            }
+          }
+        }));
+      }
+    }
+
+    function renderBudgets(container) {
+      const bSum = getMonthBudgetSummary(ui.selectedJY, ui.selectedJM);
+      const threshold = Number(state.settings.budgetAlertThreshold) || 80;
+
+      container.innerHTML = `
+        <div class="stack">
+          <div class="row-between" style="flex-wrap:wrap;gap:10px;">
+            <div class="month-picker">
+              <button onclick="shiftMonth(-1)">${icon('chevRight', 16)}</button>
+              <span class="month-picker-label tabular">${JALALI_MONTHS[ui.selectedJM - 1]} ${toFaDigits(ui.selectedJY)}</span>
+              <button onclick="shiftMonth(1)">${icon('chevLeft', 16)}</button>
+            </div>
+            <div class="row-gap">
+              <button class="btn btn-sm btn-secondary" onclick="copyPreviousMonthBudgets()">کپی از ماه قبل</button>
+              <button class="btn btn-sm btn-primary" onclick="openBudgetModal()">+ تعیین سقف بودجه</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="grid-3">
+              <div><div class="section-eyebrow">بودجه تعیین‌شده</div><div class="tabular" style="font-size:19px;font-weight:800;margin-top:4px;">${formatMoney(bSum.totalAllocated)}</div></div>
+              <div><div class="section-eyebrow">مبلغ خرج‌شده</div><div class="tabular text-neg" style="font-size:19px;font-weight:800;margin-top:4px;">${formatMoney(bSum.totalSpent)}</div></div>
+              <div><div class="section-eyebrow">بودجه باقی‌مانده</div><div class="tabular ${bSum.totalRemaining >= 0 ? 'text-pos' : 'text-neg'}" style="font-size:19px;font-weight:800;margin-top:4px;">${formatMoney(bSum.totalRemaining)}</div></div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            ${bSum.items.length ? bSum.items.map(b => {
+              const color = b.pct >= 100 ? 'var(--negative)' : (b.pct >= threshold ? 'var(--warning)' : 'var(--positive)');
+              const statusPill = b.pct >= 100 ? '<span class="pill pill-negative">فراتر از بودجه</span>' : (b.pct >= threshold ? '<span class="pill pill-warning">نزدیک سقف بودجه</span>' : '<span class="pill pill-positive">در محدوده مجاز</span>');
+              return `
+                <div class="card card-sm">
+                  <div class="row-between" style="margin-bottom:10px;">
+                    <div class="row-gap">
+                      <div class="cat-badge" style="color:${b.category.color};width:34px;height:34px;">${icon(b.category.icon, 16)}</div>
+                      <div>
+                        <div style="font-weight:700;">${escapeHtml(b.category.name)}</div>
+                        <div class="text-muted tabular" style="font-size:11.5px;">سقف: ${formatMoney(b.allocated)}</div>
+                      </div>
+                    </div>
+                    ${statusPill}
+                  </div>
+                  <div class="progress-track" style="margin-bottom:8px;">
+                    <div class="progress-fill" style="width:${Math.min(100, b.pct)}%;background:${color};"></div>
+                  </div>
+                  <div class="row-between" style="font-size:12px;">
+                    <span class="tabular">خرج‌شده: <strong>${formatMoney(b.spent)}</strong> (${toFaDigits(Math.round(b.pct))}٪)</span>
+                    <div class="row-gap" style="gap:6px;">
+                      <button class="btn btn-sm btn-ghost" onclick="openBudgetModal('${b.categoryId}')">ویرایش</button>
+                      <button class="btn btn-sm btn-ghost text-neg" onclick="deleteBudget('${b.categoryId}')">حذف</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('') : `<div class="card empty-state" style="grid-column:1/-1;">بودجه‌ای برای این ماه تنظیم نشده است.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderForecast(container) {
+      const next = shiftJalaliYM(todayJ.jy, todayJ.jm, 1);
+      const nextLabel = `${JALALI_MONTHS[next.jm - 1]} ${toFaDigits(next.jy)}`;
+
+      const expectedIncome = state.recurring
+        .filter(r => r.active && r.type === 'income')
+        .reduce((s, r) => s + Number(r.amount), 0);
+
+      const confirmedItems = [];
+      state.installments.forEach(inst => {
+        if (inst.totalInstallments - inst.paidInstallments >= 1) {
+          confirmedItems.push({ title: inst.title, kind: inst.obligationType, amount: Number(inst.perPaymentAmount) || 0 });
+        }
+      });
+      state.recurring.forEach(rec => {
+        if (rec.active && rec.type === 'expense') {
+          confirmedItems.push({ title: rec.title, kind: 'پرداخت دوره‌ای', amount: Number(rec.amount) || 0 });
+        }
+      });
+      const totalConfirmed = confirmedItems.reduce((s, i) => s + i.amount, 0);
+
+      let histSum = 0;
+      for (let i = 0; i < 3; i++) {
+        const sh = shiftJalaliYM(todayJ.jy, todayJ.jm, -i);
+        const txs = getTransactionsForJalaliMonth(sh.jy, sh.jm)
+          .filter(t => t.type === 'expense' && t.categoryId !== 'cat_installments' && t.categoryId !== 'cat_housing');
+        histSum += txs.reduce((s, t) => s + Number(t.amount), 0);
+      }
+      const defaultOptional = Math.round(histSum / 3);
+      const estimatedOptional = ui.forecastOptionalOverride !== null ? ui.forecastOptionalOverride : defaultOptional;
+      const projectedNet = expectedIncome - totalConfirmed - estimatedOptional;
+      const estimatedEndBal = getTotalBalance() + projectedNet;
+
+      container.innerHTML = `
+        <div class="stack">
+          <div class="hero-card">
+            <div class="row-between" style="flex-wrap:wrap;gap:10px;">
+              <div>
+                <div style="font-size:12px;color:var(--brand-muted);">موجودی تخمینی پایان ${nextLabel}</div>
+                <div class="tabular" style="font-size:30px;font-weight:800;margin-top:6px;">${formatMoney(estimatedEndBal)}</div>
+                <div style="font-size:12px;color:var(--brand-muted);margin-top:4px;">
+                  خالص جریان نقدی پیش‌بینی‌شده: <strong class="tabular" style="color:var(--brand-gold);">${formatMoney(projectedNet, true)}</strong>
+                </div>
+              </div>
+              <span class="pill" style="background:rgba(255,255,255,0.12);color:var(--brand-fg);">پیش‌بینی مالی هرگز به عنوان تراکنش واقعی ثبت نمی‌شود</span>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card card-sm">
+              <div class="section-eyebrow">درآمد مورد انتظار</div>
+              <div class="tabular text-pos" style="font-size:19px;font-weight:800;margin-top:6px;">${formatMoney(expectedIncome)}</div>
+              <div class="text-muted" style="font-size:11.5px;margin-top:2px;">بر اساس درآمدهای دوره‌ای فعال</div>
+            </div>
+            <div class="card card-sm">
+              <div class="section-eyebrow">تعهدات قطعی ماه آینده</div>
+              <div class="tabular text-neg" style="font-size:19px;font-weight:800;margin-top:6px;">${formatMoney(totalConfirmed)}</div>
+              <div class="text-muted" style="font-size:11.5px;margin-top:2px;">${toFaDigits(confirmedItems.length)} مورد قسط و پرداخت دوره‌ای</div>
+            </div>
+            <div class="card-recessed card-sm">
+              <div class="section-eyebrow">هزینه‌های تخمینی و اختیاری</div>
+              <input class="input tabular" style="margin-top:6px;height:36px;background:var(--bg-surface);" value="${toFaDigits(estimatedOptional)}" onchange="updateForecastOptional(this.value)" />
+              <div class="text-muted" style="font-size:11px;margin-top:4px;">قابل ویرایش برای شبیه‌سازی</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">جزئیات تعهدات قطعی ${nextLabel}</div>
+              <span class="pill pill-warning">قطعی</span>
+            </div>
+            ${confirmedItems.length ? confirmedItems.map(item => `
+              <div class="tx-row" style="cursor:default;">
+                <div>
+                  <div style="font-weight:600;">${escapeHtml(item.title)}</div>
+                  <div class="text-muted" style="font-size:11.5px;">${escapeHtml(item.kind)}</div>
+                </div>
+                <div class="tabular text-neg" style="font-weight:700;">−${formatMoney(item.amount)}</div>
+              </div>
+            `).join('') : '<div class="empty-state">تعهد قطعی برای ماه آینده ثبت نشده است.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReports(container) {
+      const stats = getJalaliMonthStats(ui.selectedJY, ui.selectedJM);
+      const catTotals = {};
+      stats.txs.filter(t => t.type === 'expense').forEach(t => {
+        catTotals[t.categoryId] = (catTotals[t.categoryId] || 0) + Number(t.amount);
+      });
+      const catRows = Object.entries(catTotals)
+        .map(([id, amount]) => ({ name: getCategory(id).name, amount }))
+        .sort((a, b) => b.amount - a.amount);
+
+      container.innerHTML = `
+        <div class="stack">
+          <div class="row-between no-print" style="flex-wrap:wrap;gap:10px;">
+            <div class="month-picker">
+              <button onclick="shiftMonth(-1)">${icon('chevRight', 16)}</button>
+              <span class="month-picker-label tabular">${JALALI_MONTHS[ui.selectedJM - 1]} ${toFaDigits(ui.selectedJY)}</span>
+              <button onclick="shiftMonth(1)">${icon('chevLeft', 16)}</button>
+            </div>
+            <div class="row-gap">
+              <button class="btn btn-secondary" onclick="exportTransactionsCSV(false)">${icon('download', 15)} خروجی CSV</button>
+              <button class="btn btn-primary" onclick="window.print()">${icon('print', 15)} چاپ / خروجی PDF</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="row-between" style="padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:16px;">
+              <div>
+                <div class="section-eyebrow">صورت‌حساب مالی ماهانه</div>
+                <h3 style="font-size:19px;margin-top:2px;">${JALALI_MONTHS[ui.selectedJM - 1]} ${toFaDigits(ui.selectedJY)}</h3>
+              </div>
+              <div class="brand-emblem">M</div>
+            </div>
+
+            <div class="grid-4" style="margin-bottom:20px;">
+              <div><div class="section-eyebrow">مجموع درآمد</div><div class="tabular text-pos" style="font-size:17px;font-weight:800;margin-top:4px;">${formatMoney(stats.income)}</div></div>
+              <div><div class="section-eyebrow">مجموع هزینه</div><div class="tabular text-neg" style="font-size:17px;font-weight:800;margin-top:4px;">${formatMoney(stats.expense)}</div></div>
+              <div><div class="section-eyebrow">پس‌انداز خالص</div><div class="tabular" style="font-size:17px;font-weight:800;margin-top:4px;">${formatMoney(stats.savings, true)}</div></div>
+              <div><div class="section-eyebrow">نسبت پس‌انداز</div><div class="tabular" style="font-size:17px;font-weight:800;margin-top:4px;">${toFaDigits(stats.savingsRate.toFixed(1))}٪</div></div>
+            </div>
+
+            <div class="section-eyebrow" style="margin-bottom:10px;">تفکیک هزینه‌ها بر اساس دسته‌بندی</div>
+            ${catRows.length ? catRows.map(r => `
+              <div class="row-between" style="padding:9px 0;border-bottom:1px solid var(--border-subtle);font-size:13px;">
+                <span>${escapeHtml(r.name)}</span>
+                <span class="tabular" style="font-weight:700;">${formatMoney(r.amount)}</span>
+              </div>
+            `).join('') : '<div class="text-muted">هزینه‌ای در این ماه ثبت نشده است.</div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       11. VIEW 4: FINANCIAL CALENDAR & INSTALLMENTS (تقویم مالی)
+       ========================================================================== */
+    function renderCalendarSection(container) {
+      container.innerHTML = `
+        <div class="period-bar">
+          <div>
+            <div class="section-eyebrow">برنامه‌ریزی و تعهدات</div>
+            <h2 style="font-size:21px;margin-top:2px;">تقویم مالی و اقساط</h2>
+          </div>
+          <div class="segmented">
+            <button class="segmented-btn ${ui.calendarSub === 'calendar' ? 'active' : ''}" onclick="setCalendarSub('calendar')">تقویم شمسی</button>
+            <button class="segmented-btn ${ui.calendarSub === 'installments' ? 'active' : ''}" onclick="setCalendarSub('installments')">اقساط و وام‌ها</button>
+            <button class="segmented-btn ${ui.calendarSub === 'recurring' ? 'active' : ''}" onclick="setCalendarSub('recurring')">پرداخت‌های دوره‌ای</button>
+          </div>
+        </div>
+        <div id="calendarBody"></div>
+      `;
+
+      const body = document.getElementById('calendarBody');
+      if (ui.calendarSub === 'calendar') renderCalendarGrid(body);
+      else if (ui.calendarSub === 'installments') renderInstallments(body);
+      else if (ui.calendarSub === 'recurring') renderRecurring(body);
+    }
+
+    function renderCalendarGrid(container) {
+      const jy = ui.selectedJY, jm = ui.selectedJM;
+      const daysInMonth = jalaliMonthLength(jy, jm);
+      const firstIso = jalaliToIso(jy, jm, 1);
+      const [fy, fm, fd] = firstIso.split('-').map(Number);
+      // JS getDay(): Sun=0..Sat=6 -> Persian Sat=0..Fri=6
+      const startOffset = (new Date(fy, fm - 1, fd).getDay() + 1) % 7;
+      const today = todayISO();
+
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) cells.push({ empty: true });
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = jalaliToIso(jy, jm, d);
+        const dayTxs = state.transactions.filter(t => t.date === iso);
+        const dayInst = state.installments.filter(i => i.nextDueDate === iso && i.paidInstallments < i.totalInstallments);
+        const dayRec = state.recurring.filter(r => r.active && r.nextDueDate === iso);
+        cells.push({
+          iso, day: d,
+          hasIncome: dayTxs.some(t => t.type === 'income'),
+          hasExpense: dayTxs.some(t => t.type === 'expense'),
+          hasDue: dayInst.length > 0 || dayRec.length > 0
+        });
+      }
+
+      const sel = ui.selectedCalDate;
+      const selTxs = state.transactions.filter(t => t.date === sel);
+      const selInst = state.installments.filter(i => i.nextDueDate === sel && i.paidInstallments < i.totalInstallments);
+      const selRec = state.recurring.filter(r => r.active && r.nextDueDate === sel);
+
+      container.innerHTML = `
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <div class="row-between" style="margin-bottom:14px;">
+              <div class="month-picker">
+                <button onclick="shiftMonth(-1)">${icon('chevRight', 16)}</button>
+                <span class="month-picker-label tabular">${JALALI_MONTHS[jm - 1]} ${toFaDigits(jy)}</span>
+                <button onclick="shiftMonth(1)">${icon('chevLeft', 16)}</button>
+              </div>
+              <button class="btn btn-sm btn-secondary" onclick="jumpToCurrentMonth()">امروز</button>
+            </div>
+
+            <div class="cal-grid">
+              ${JALALI_WEEKDAYS_SHORT.map(w => `<div class="cal-weekday">${w}</div>`).join('')}
+              ${cells.map(c => c.empty ? `<div></div>` : `
+                <div class="cal-cell ${c.iso === today ? 'today' : ''} ${c.iso === sel ? 'selected' : ''}" onclick="selectCalDate('${c.iso}')">
+                  <span class="tabular" style="font-size:12.5px;font-weight:700;">${toFaDigits(c.day)}</span>
+                  <div class="cal-dots">
+                    ${c.hasIncome ? `<span class="cal-dot" style="background:var(--positive);"></span>` : ''}
+                    ${c.hasExpense ? `<span class="cal-dot" style="background:var(--negative);"></span>` : ''}
+                    ${c.hasDue ? `<span class="cal-dot" style="background:var(--warning);"></span>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="row-gap" style="margin-top:14px;flex-wrap:wrap;font-size:11px;color:var(--text-secondary);">
+              <span class="row-gap" style="gap:5px;"><span class="cal-dot" style="background:var(--positive);"></span>درآمد</span>
+              <span class="row-gap" style="gap:5px;"><span class="cal-dot" style="background:var(--negative);"></span>هزینه</span>
+              <span class="row-gap" style="gap:5px;"><span class="cal-dot" style="background:var(--warning);"></span>سررسید قسط / دوره‌ای</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="section-eyebrow">رویدادهای روز انتخاب‌شده</div>
+                <div style="font-size:16px;font-weight:700;margin-top:2px;">${formatDateFa(sel)}</div>
+              </div>
+              <button class="btn btn-sm btn-primary" onclick="openTransactionModal(null, '${sel}')">+ ثبت تراکنش</button>
+            </div>
+
+            ${selInst.length ? `
+              <div class="section-eyebrow" style="margin-bottom:6px;">اقساط سررسید این روز</div>
+              ${selInst.map(i => `
+                <div class="tx-row" style="cursor:default;">
+                  <div><div style="font-weight:600;">${escapeHtml(i.title)}</div><div class="text-muted" style="font-size:11.5px;">${toFaDigits(i.paidInstallments)} از ${toFaDigits(i.totalInstallments)} قسط</div></div>
+                  <div class="row-gap"><span class="tabular text-warn" style="font-weight:700;">${formatMoney(i.perPaymentAmount)}</span><button class="btn btn-sm btn-secondary" onclick="openPayInstallmentModal('${i.id}')">ثبت پرداخت</button></div>
+                </div>
+              `).join('')}
+            ` : ''}
+
+            ${selRec.length ? `
+              <div class="section-eyebrow" style="margin:12px 0 6px;">پرداخت‌های دوره‌ای</div>
+              ${selRec.map(r => `
+                <div class="tx-row" style="cursor:default;">
+                  <div><div style="font-weight:600;">${escapeHtml(r.title)}</div></div>
+                  <div class="row-gap"><span class="tabular" style="font-weight:700;">${formatMoney(r.amount)}</span><button class="btn btn-sm btn-secondary" onclick="logRecurringNow('${r.id}')">ثبت این دوره</button></div>
+                </div>
+              `).join('')}
+            ` : ''}
+
+            <div class="section-eyebrow" style="margin:12px 0 6px;">تراکنش‌ها</div>
+            ${selTxs.length ? selTxs.map(renderTxRowHTML).join('') : `<div class="text-muted" style="font-size:13px;padding:12px 0;">تراکنشی در این تاریخ ثبت نشده است.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInstallments(container) {
+      const nextSummary = getNextJalaliMonthScheduledSummary();
+      const totalRem = state.installments.reduce((s, i) => s + Math.max(0, i.totalInstallments - i.paidInstallments) * (Number(i.perPaymentAmount) || 0), 0);
+
+      const list = state.installments.filter(i => ui.installmentFilter === 'all' || getInstallmentStatus(i) === ui.installmentFilter)
+        .sort((a, b) => a.nextDueDate.localeCompare(b.nextDueDate));
+
+      container.innerHTML = `
+        <div class="stack">
+          <div class="hero-card">
+            <div class="row-between" style="flex-wrap:wrap;gap:12px;">
+              <div>
+                <div style="font-size:12px;color:var(--brand-muted);">خلاصه تعهدات ماه آینده</div>
+                <div style="font-size:16px;font-weight:600;margin-top:5px;">
+                  در ماه آینده (${nextSummary.monthName}) <strong>${toFaDigits(nextSummary.count)} پرداخت برنامه‌ریزی‌شده</strong> به مجموع <strong class="tabular" style="color:var(--brand-gold);">${formatMoney(nextSummary.total)}</strong> دارید.
+                </div>
+                <div style="font-size:12px;color:var(--brand-muted);margin-top:4px;">
+                  مجموع کل اقساط باقی‌مانده: <strong class="tabular" style="color:var(--brand-fg);">${formatMoney(totalRem)}</strong>
+                </div>
+              </div>
+              <button class="hero-action-btn hero-action-primary" onclick="openInstallmentModal()">+ افزودن قسط جدید</button>
+            </div>
+          </div>
+
+          <div class="segmented">
+            ${[['all','همه'],['upcoming','پیش رو'],['overdue','معوق'],['completed','تسویه‌شده']].map(([k, lbl]) => `
+              <button class="segmented-btn ${ui.installmentFilter === k ? 'active' : ''}" onclick="setInstallmentFilter('${k}')">${lbl}</button>
+            `).join('')}
+          </div>
+
+          <div class="grid-2">
+            ${list.length ? list.map(inst => {
+              const st = getInstallmentStatus(inst);
+              const remCount = Math.max(0, inst.totalInstallments - inst.paidInstallments);
+              const remAmt = remCount * (Number(inst.perPaymentAmount) || 0);
+              const pct = inst.totalInstallments > 0 ? (inst.paidInstallments / inst.totalInstallments) * 100 : 100;
+              const pillCls = st === 'completed' ? 'pill-positive' : (st === 'overdue' ? 'pill-negative' : 'pill-warning');
+              const stLbl = st === 'completed' ? 'پرداخت‌شده' : (st === 'overdue' ? 'معوق' : 'پیش رو');
+
+              return `
+                <div class="card card-sm">
+                  <div class="row-between" style="margin-bottom:8px;">
+                    <div>
+                      <div style="font-weight:700;font-size:15px;">${escapeHtml(inst.title)}</div>
+                      <div class="text-muted" style="font-size:12px;">${escapeHtml(inst.obligationType)} · هر قسط ${formatMoney(inst.perPaymentAmount)}</div>
+                    </div>
+                    <span class="pill ${pillCls}">${stLbl}</span>
+                  </div>
+                  <div class="progress-track" style="margin:10px 0;">
+                    <div class="progress-fill" style="width:${pct}%;background:${st === 'completed' ? 'var(--positive)' : 'var(--brand)'};"></div>
+                  </div>
+                  <div class="row-between" style="font-size:12px;margin-bottom:12px;">
+                    <span class="tabular">${toFaDigits(inst.paidInstallments)} از ${toFaDigits(inst.totalInstallments)} قسط (${toFaDigits(remCount)} باقی‌مانده)</span>
+                    <span class="tabular text-sec">مانده: ${formatMoney(remAmt)}</span>
+                  </div>
+                  <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border-subtle);">
+                    <span class="text-sec" style="font-size:12px;">${st === 'completed' ? 'کاملاً تسویه شده' : `سررسید: ${formatDateFa(inst.nextDueDate)}`}</span>
+                    <div class="row-gap" style="gap:6px;">
+                      ${st !== 'completed' ? `<button class="btn btn-sm btn-primary" onclick="openPayInstallmentModal('${inst.id}')">ثبت پرداخت قسط</button>` : ''}
+                      <button class="btn btn-sm btn-secondary" onclick="openInstallmentModal('${inst.id}')">ویرایش</button>
+                      <button class="btn btn-sm btn-ghost text-neg" onclick="deleteInstallment('${inst.id}')">حذف</button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('') : `<div class="card empty-state" style="grid-column:1/-1;">موردی در این بخش یافت نشد.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRecurring(container) {
+      const freqFa = { monthly: 'ماهانه', weekly: 'هفتگی', yearly: 'سالانه' };
+      container.innerHTML = `
+        <div class="stack">
+          <div class="row-between">
+            <div class="text-sec" style="font-size:13px;">مدیریت اجاره، اشتراک‌ها، قبوض و درآمدهای دوره‌ای.</div>
+            <button class="btn btn-primary" onclick="openRecurringModal()">+ افزودن مورد دوره‌ای</button>
+          </div>
+          <div class="grid-2">
+            ${state.recurring.length ? state.recurring.map(r => `
+              <div class="card card-sm">
+                <div class="row-between" style="margin-bottom:8px;">
+                  <div>
+                    <div style="font-weight:700;font-size:15px;">${escapeHtml(r.title)}</div>
+                    <div class="text-muted" style="font-size:12px;">${freqFa[r.frequency] || 'ماهانه'} · سررسید بعدی: ${formatDateFa(r.nextDueDate)}</div>
+                  </div>
+                  <span class="tabular ${r.type === 'income' ? 'text-pos' : 'text-neg'}" style="font-weight:800;font-size:15px;">
+                    ${r.type === 'income' ? '+' : '−'}${formatMoney(r.amount)}
+                  </span>
+                </div>
+                <div class="row-between" style="padding-top:10px;border-top:1px solid var(--border-subtle);">
+                  <span class="pill ${r.active ? 'pill-positive' : 'pill-neutral'}">${r.active ? 'فعال' : 'متوقف'}</span>
+                  <div class="row-gap" style="gap:6px;">
+                    <button class="btn btn-sm btn-secondary" onclick="logRecurringNow('${r.id}')">ثبت پرداخت این دوره</button>
+                    <button class="btn btn-sm btn-ghost" onclick="openRecurringModal('${r.id}')">ویرایش</button>
+                    <button class="btn btn-sm btn-ghost text-neg" onclick="deleteRecurring('${r.id}')">حذف</button>
+                  </div>
+                </div>
+              </div>
+            `).join('') : `<div class="card empty-state" style="grid-column:1/-1;">پرداخت یا درآمد دوره‌ای ثبت نشده است.</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       12. VIEW 5: SETTINGS & PERSONALIZATION (تنظیمات)
+       ========================================================================== */
+    function renderSettings(container) {
+      const s = state.settings;
+      container.innerHTML = `
+        <div class="period-bar">
+          <div>
+            <div class="section-eyebrow">شخصی‌سازی و مدیریت داده‌ها</div>
+            <h2 style="font-size:21px;margin-top:2px;">تنظیمات</h2>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">ظاهر و قالب نمایش</div></div>
+              <div class="form-group">
+                <label class="form-label">پوسته برنامه</label>
+                <div class="segmented">
+                  <button class="segmented-btn ${s.theme === 'light' ? 'active' : ''}" onclick="setTheme('light')">حالت روشن (عاجی و سبز جنگلی)</button>
+                  <button class="segmented-btn ${s.theme === 'dark' ? 'active' : ''}" onclick="setTheme('dark')">حالت تاریک (زغالی)</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">واحد پول</label>
+                <select class="select" onchange="setCurrencyPreset(this.value)">
+                  <option value="TOMAN" ${s.currency.code === 'TOMAN' ? 'selected' : ''}>تومان</option>
+                  <option value="RIAL" ${s.currency.code === 'RIAL' ? 'selected' : ''}>ریال</option>
+                  <option value="USD" ${s.currency.code === 'USD' ? 'selected' : ''}>دلار ($)</option>
+                  <option value="EUR" ${s.currency.code === 'EUR' ? 'selected' : ''}>یورو (€)</option>
+                  <option value="CUSTOM" ${!CURRENCY_PRESETS[s.currency.code] ? 'selected' : ''}>ارز دلخواه...</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">فرمت نمایش تاریخ</label>
+                <select class="select" onchange="updateSetting('dateFormat', this.value)">
+                  <option value="shamsi_full" ${s.dateFormat === 'shamsi_full' ? 'selected' : ''}>شمسی کامل (۳ دی ۱۴۰۵)</option>
+                  <option value="shamsi_num" ${s.dateFormat === 'shamsi_num' ? 'selected' : ''}>شمسی عددی (۱۴۰۵/۱۰/۰۳)</option>
+                  <option value="gregorian" ${s.dateFormat === 'gregorian' ? 'selected' : ''}>میلادی</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header"><div class="card-title">هشدارها و یادآورها</div></div>
+              <div class="form-group">
+                <label class="form-label">درصد هشدار نزدیک شدن به سقف بودجه</label>
+                <input class="input tabular" value="${toFaDigits(s.budgetAlertThreshold)}" onchange="updateSetting('budgetAlertThreshold', Math.min(100, Math.max(50, parseNum(this.value))))" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">تعداد روز یادآور پیش از سررسید قسط</label>
+                <input class="input tabular" value="${toFaDigits(s.reminderDaysBefore)}" onchange="updateSetting('reminderDaysBefore', Math.min(30, Math.max(1, parseNum(this.value))))" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">حساب‌های بانکی و کیف پول‌ها</div>
+              <button class="btn btn-sm btn-primary" onclick="openAccountModal()">+ افزودن حساب</button>
+            </div>
+            ${state.accounts.map(a => `
+              <div class="tx-row" style="cursor:default;">
+                <div class="row-gap">
+                  <span style="width:10px;height:10px;border-radius:99px;background:${a.color};"></span>
+                  <div>
+                    <div style="font-weight:700;">${escapeHtml(a.name)}</div>
+                    <div class="text-muted" style="font-size:11.5px;">${escapeHtml(a.type)} · موجودی اولیه: ${formatMoney(a.initialBalance)}</div>
+                  </div>
+                </div>
+                <div class="row-gap">
+                  <span class="tabular" style="font-weight:800;">${formatMoney(getAccountBalance(a.id))}</span>
+                  <button class="btn btn-sm btn-ghost" onclick="openAccountModal('${a.id}')">ویرایش</button>
+                  ${state.accounts.length > 1 ? `<button class="btn btn-sm btn-ghost text-neg" onclick="deleteAccount('${a.id}')">حذف</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">مدیریت دسته‌بندی‌ها (${toFaDigits(state.categories.length)})</div>
+              <button class="btn btn-sm btn-primary" onclick="openCategoryModal()">+ دسته‌بندی جدید</button>
+            </div>
+            <div class="grid-3">
+              ${state.categories.map(c => `
+                <div class="row-between" style="padding:10px;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:var(--bg-recessed);">
+                  <div class="row-gap" style="gap:8px;">
+                    <span style="color:${c.color};">${icon(c.icon, 16)}</span>
+                    <div>
+                      <div style="font-size:13px;font-weight:600;">${escapeHtml(c.name)}</div>
+                      <div class="text-muted" style="font-size:11px;">${c.type === 'income' ? 'درآمد' : 'هزینه'}</div>
+                    </div>
+                  </div>
+                  <button class="btn btn-sm btn-ghost" onclick="openCategoryModal('${c.id}')">ویرایش</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div class="card-title">پشتیبان‌گیری و مدیریت داده‌ها</div></div>
+            <div class="row-gap" style="flex-wrap:wrap;">
+              <button class="btn btn-secondary" onclick="exportBackupJSON()">پشتیبان‌گیری کامل (JSON)</button>
+              <label class="btn btn-secondary" style="cursor:pointer;">
+                بازیابی اطلاعات (JSON)
+                <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+              </label>
+              <button class="btn btn-secondary" onclick="exportTransactionsCSV(false)">خروجی CSV</button>
+              <button class="btn btn-secondary" onclick="confirmLoadDemoData()">بارگذاری داده‌های نمونه</button>
+              <button class="btn btn-danger" onclick="confirmClearDemoData()">حذف داده‌های آزمایشی / بازنشانی کامل</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       13. MODALS (TRANSACTION, INSTALLMENT, RECURRING, BUDGET, ACCOUNT, CATEGORY)
+       ========================================================================== */
+    function openTransactionModal(txId = null, presetDate = null, presetType = 'expense') {
+      const ex = txId ? state.transactions.find(t => t.id === txId) : null;
+      const type = ex ? ex.type : presetType;
+      const dateVal = ex ? ex.date : (presetDate || todayISO());
+      let selectedCatId = ex ? ex.categoryId : null;
+
+      openModal(`
+        <div class="modal-header">
+          <h3>${ex ? 'ویرایش تراکنش' : 'ثبت تراکنش جدید'}</h3>
+          <button class="icon-btn" onclick="closeModal()">${icon('x', 16)}</button>
+        </div>
+        <form id="txForm">
+          <div class="segmented" style="width:100%;margin-bottom:14px;">
+            <button type="button" class="segmented-btn ${type === 'expense' ? 'active' : ''}" style="flex:1;" data-t="expense" onclick="setTxModalType('expense')">هزینه</button>
+            <button type="button" class="segmented-btn ${type === 'income' ? 'active' : ''}" style="flex:1;" data-t="income" onclick="setTxModalType('income')">درآمد</button>
+            <button type="button" class="segmented-btn ${type === 'transfer' ? 'active' : ''}" style="flex:1;" data-t="transfer" onclick="setTxModalType('transfer')">انتقال</button>
+          </div>
+          <input type="hidden" id="txType" value="${type}" />
+
+          <div class="form-group">
+            <label class="form-label">مبلغ (${escapeHtml(state.settings.currency.symbol)})</label>
+            <input type="text" inputmode="decimal" required class="input input-amount tabular" id="txAmount" value="${ex ? toFaDigits(ex.amount) : ''}" placeholder="۰" autofocus />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">تاریخ شمسی</label>
+            ${renderShamsiPickerHTML('txDate', dateVal)}
+          </div>
+
+          <div class="form-group" id="txCatGroup" style="${type === 'transfer' ? 'display:none;' : ''}">
+            <label class="form-label">دسته‌بندی</label>
+            <input type="hidden" id="txCategory" value="${selectedCatId || ''}" />
+            <div class="cat-pick-grid" id="txCatGrid"></div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" id="txAccLabel">${type === 'transfer' ? 'از حساب مبدا' : 'حساب / کیف پول'}</label>
+              <select class="select" id="txAccount">
+                ${state.accounts.map(a => `<option value="${a.id}" ${ex && ex.accountId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group" id="txToAccGroup" style="${type === 'transfer' ? '' : 'display:none;'}">
+              <label class="form-label">به حساب مقصد</label>
+              <select class="select" id="txToAccount">
+                ${state.accounts.map(a => `<option value="${a.id}" ${ex && ex.toAccountId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group" id="txMethodGroup" style="${type === 'transfer' ? 'display:none;' : ''}">
+              <label class="form-label">روش پرداخت</label>
+              <select class="select" id="txMethod">
+                ${PAYMENT_METHODS.map(m => `<option value="${m}" ${ex && ex.paymentMethod === m ? 'selected' : ''}>${m}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">شرح تراکنش</label>
+            <input type="text" required class="input" id="txDesc" value="${ex ? escapeHtml(ex.description) : ''}" placeholder="مثلاً: خرید سوپرمارکت یا واریز حقوق" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">یادداشت (اختیاری)</label>
+            <textarea class="textarea" id="txNotes" placeholder="توضیحات تکمیلی...">${ex ? escapeHtml(ex.notes || '') : ''}</textarea>
+          </div>
+
+          <div class="row-between" style="margin-top:16px;">
+            ${ex ? `<button type="button" class="btn btn-danger" onclick="deleteTransaction('${ex.id}')">حذف تراکنش</button>` : '<div></div>'}
+            <div class="row-gap">
+              <button type="button" class="btn btn-secondary" onclick="closeModal()">انصراف</button>
+              <button type="submit" class="btn btn-primary">${ex ? 'ذخیره تغییرات' : 'ثبت تراکنش'}</button>
+            </div>
+          </div>
+        </form>
+      `);
+
+      renderTxCatGrid(type, selectedCatId);
+
+      document.getElementById('txForm').onsubmit = (e) => {
+        e.preventDefault();
+        const tType = document.getElementById('txType').value;
+        const amount = parseNum(document.getElementById('txAmount').value);
+        const date = document.getElementById('txDate_iso').value;
+        const accountId = document.getElementById('txAccount').value;
+        const toAccountId = document.getElementById('txToAccount').value;
+        const description = document.getElementById('txDesc').value.trim();
+
+        if (!amount || amount <= 0) return showToast('لطفاً مبلغ معتبر و مثبت وارد کنید.');
+        if (tType === 'transfer' && accountId === toAccountId) return showToast('حساب مبدا و مقصد نمی‌توانند یکسان باشند.');
+
+        const payload = {
+          id: ex ? ex.id : uid('tx'),
+          type: tType,
+          amount,
+          date,
+          time: ex ? (ex.time || '') : '',
+          categoryId: tType === 'transfer' ? null : document.getElementById('txCategory').value,
+          accountId,
+          toAccountId: tType === 'transfer' ? toAccountId : null,
+          paymentMethod: tType === 'transfer' ? 'انتقال بانکی' : document.getElementById('txMethod').value,
+          description,
+          notes: document.getElementById('txNotes').value.trim()
+        };
+
+        if (ex) {
+          const idx = state.transactions.findIndex(t => t.id === ex.id);
+          state.transactions[idx] = { ...ex, ...payload };
+        } else {
+          state.transactions.push(payload);
+        }
+        saveState();
+        closeModal();
+        showToast(ex ? 'تراکنش با موفقیت ویرایش شد.' : 'تراکنش با موفقیت ثبت شد.');
+        render();
+      };
+    }
+
+    function renderTxCatGrid(type, currentId = null) {
+      const grid = document.getElementById('txCatGrid');
+      const hidden = document.getElementById('txCategory');
+      if (!grid) return;
+      const cats = state.categories.filter(c => c.type === (type === 'income' ? 'income' : 'expense'));
+      const chosen = (currentId && cats.some(c => c.id === currentId)) ? currentId : (cats[0] ? cats[0].id : '');
+      hidden.value = chosen;
+      grid.innerHTML = cats.map(c => `
+        <button type="button" class="cat-pick-item ${c.id === chosen ? 'selected' : ''}" onclick="selectTxCat('${c.id}')">
+          <span>${icon(c.icon, 15)}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(c.name)}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectTxCat(id) {
+      document.getElementById('txCategory').value = id;
+      const type = document.getElementById('txType').value;
+      renderTxCatGrid(type, id);
+    }
+
+    function setTxModalType(type) {
+      document.getElementById('txType').value = type;
+      document.querySelectorAll('#txForm .segmented-btn').forEach(b => b.classList.toggle('active', b.dataset.t === type));
+      document.getElementById('txCatGroup').style.display = type === 'transfer' ? 'none' : '';
+      document.getElementById('txToAccGroup').style.display = type === 'transfer' ? '' : 'none';
+      document.getElementById('txMethodGroup').style.display = type === 'transfer' ? 'none' : '';
+      document.getElementById('txAccLabel').textContent = type === 'transfer' ? 'از حساب مبدا' : 'حساب / کیف پول';
+      renderTxCatGrid(type);
+    }
+
+    function deleteTransaction(id) {
+      openConfirmModal({
+        title: 'حذف تراکنش',
+        message: 'آیا از حذف این تراکنش مطمئن هستید؟ تمامی موجودی‌ها و نمودارها بلافاصله به‌روزرسانی می‌شوند.',
+        confirmLabel: 'حذف کن',
+        danger: true,
+        onConfirm: () => {
+          state.transactions = state.transactions.filter(t => t.id !== id);
+          saveState();
+          showToast('تراکنش حذف شد.');
+          render();
+        }
+      });
+    }
+
+    function openInstallmentModal(instId = null) {
+      const ex = instId ? state.installments.find(i => i.id === instId) : null;
+      openModal(`
+        <div class="modal-header">
+          <h3>${ex ? 'ویرایش قسط / وام' : 'افزودن قسط یا تعهد مالی'}</h3>
+          <button class="icon-btn" onclick="closeModal()">${icon('x', 16)}</button>
+        </div>
+        <form id="instForm">
+          <div class="form-group">
+            <label class="form-label">عنوان قسط یا وام</label>
+            <input type="text" required class="input" id="iTitle" value="${ex ? escapeHtml(ex.title) : ''}" placeholder="مثلاً: وام خودرو یا قسط لپ‌تاپ" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">نوع تعهد</label>
+              <select class="select" id="iType">
+                ${['قسط خرید','وام بانکی','قبض و تعهد','اشتراک'].map(t => `<option ${ex && ex.obligationType === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">مبلغ هر قسط</label>
+              <input type="text" inputmode="decimal" required class="input tabular" id="iAmount" value="${ex ? toFaDigits(ex.perPaymentAmount) : ''}" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">تعداد کل اقساط</label>
+              <input type="text" inputmode="numeric" required class="input tabular" id="iTotal" value="${ex ? toFaDigits(ex.totalInstallments) : '۱۲'}" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">اقساط پرداخت‌شده</label>
+              <input type="text" inputmode="numeric" required class="input tabular" id="iPaid" value="${ex ? toFaDigits(ex.paidInstallments) : '۰'}" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">تاریخ سررسید بعدی (شمسی)</label>
+            ${renderShamsiPickerHTML('iDue', ex ? ex.nextDueDate : todayISO())}
+          </div>
+          <div class="form-group">
+            <label class="form-label">حساب پرداخت پیش‌فرض</label>
+            <select class="select" id="iAcc">
+              ${state.accounts.map(a => `<option value="${a.id}" ${ex && ex.accountId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="row-gap" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">انصراف</button>
+            <button type="submit" class="btn btn-primary">ذخیره</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('instForm').onsubmit = (e) => {
+        e.preventDefault();
+        const total = parseNum(document.getElementById('iTotal').value);
+        const paid = parseNum(document.getElementById('iPaid').value);
+        const amount = parseNum(document.getElementById('iAmount').value);
+        if (!amount || amount <= 0 || total < 1) return showToast('لطفاً مقادیر معتبر وارد کنید.');
+        if (paid > total) return showToast('تعداد اقساط پرداخت‌شده نمی‌تواند بیشتر از کل اقساط باشد.');
+
+        const payload = {
+          id: ex ? ex.id : uid('inst'),
+          title: document.getElementById('iTitle').value.trim(),
+          obligationType: document.getElementById('iType').value,
+          perPaymentAmount: amount,
+          totalInstallments: total,
+          paidInstallments: paid,
+          nextDueDate: document.getElementById('iDue_iso').value,
+          accountId: document.getElementById('iAcc').value,
+          categoryId: 'cat_installments',
+          notes: ''
+        };
+        if (ex) {
+          const idx = state.installments.findIndex(i => i.id === ex.id);
+          state.installments[idx] = payload;
+        } else {
+          state.installments.push(payload);
+        }
+        saveState();
+        closeModal();
+        showToast('قسط با موفقیت ذخیره شد.');
+        render();
+      };
+    }
+
+    function openPayInstallmentModal(instId) {
+      const inst = state.installments.find(i => i.id === instId);
+      if (!inst) return;
+      openModal(`
+        <div class="modal-header">
+          <h3>ثبت پرداخت قسط</h3>
+          <button class="icon-btn" onclick="closeModal()">${icon('x', 16)}</button>
+        </div>
+        <p class="text-sec" style="margin-bottom:16px;">
+          ثبت پرداخت قسط شماره <strong>${toFaDigits(inst.paidInstallments + 1)}</strong> از ${toFaDigits(inst.totalInstallments)} برای <strong>${escapeHtml(inst.title)}</strong> به مبلغ <strong class="tabular">${formatMoney(inst.perPaymentAmount)}</strong>. یک تراکنش هزینه واقعی ثبت و سررسید بعدی یک ماه شمسی جلو برده می‌شود.
+        </p>
+        <form id="payInstForm">
+          <div class="form-group">
+            <label class="form-label">حساب پرداخت</label>
+            <select class="select" id="payAcc">
+              ${state.accounts.map(a => `<option value="${a.id}" ${a.id === inst.accountId ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">تاریخ پرداخت (شمسی)</label>
+            ${renderShamsiPickerHTML('payDate', todayISO())}
+          </div>
+          <div class="row-gap" style="justify-content:flex-end;margin-top:14px;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">انصراف</button>
+            <button type="submit" class="btn btn-primary">تایید و ثبت پرداخت</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('payInstForm').onsubmit = (e) => {
+        e.preventDefault();
+        const payAcc = document.getElementById('payAcc').value;
+        const payDate = document.getElementById('payDate_iso').value;
+
+        state.transactions.push({
+          id: uid('tx'),
+          type: 'expense',
+          amount: Number(inst.perPaymentAmount),
+          date: payDate,
+          time: '',
+          categoryId: inst.categoryId || 'cat_installments',
+          accountId: payAcc,
+          paymentMethod: 'انتقال بانکی',
+          description: `${inst.title} (قسط ${toFaDigits(inst.paidInstallments + 1)} از ${toFaDigits(inst.totalInstallments)})`,
+          notes: 'ثبت‌شده از بخش اقساط'
+        });
+
+        inst.paidInstallments += 1;
+        if (inst.paidInstallments < inst.totalInstallments) {
+          inst.nextDueDate = addJalaliMonthsISO(inst.nextDueDate, 1);
+        }
+        saveState();
+        closeModal();
+        showToast('پرداخت قسط با موفقیت ثبت شد.');
+        render();
+      };
+    }
+
+    function deleteInstallment(id) {
+      openConfirmModal({
+        title: 'حذف قسط',
+        message: 'این تعهد مالی حذف شود؟ تراکنش‌های پرداخت‌شده قبلی در تاریخچه باقی می‌مانند.',
+        confirmLabel: 'حذف کن',
+        danger: true,
+        onConfirm: () => {
+          state.installments = state.installments.filter(i => i.id !== id);
+          saveState();
+          showToast('قسط حذف شد.');
+          render();
+        }
+      });
+    }
+
+    function openRecurringModal(recId = null) {
+      const ex = recId ? state.recurring.find(r => r.id === recId) : null;
+      openModal(`
+        <div class="modal-header">
+          <h3>${ex ? 'ویرایش مورد دوره‌ای' : 'افزودن پرداخت یا درآمد دوره‌ای'}</h3>
+          <button class="icon-btn" onclick="closeModal()">${icon('x', 16)}</button>
+        </div>
+        <form id="recForm">
+          <div class="form-group">
+            <label class="form-label">عنوان</label>
+            <input type="text" required class="input" id="rTitle" value="${ex ? escapeHtml(ex.title) : ''}" placeholder="مثلاً: اجاره منزل یا حقوق ماهانه" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">نوع</label>
+              <select class="select" id="rType">
+                <option value="expense" ${!ex || ex.type === 'expense' ? 'selected' : ''}>هزینه</option>
+                <option value="income" ${ex && ex.type === 'income' ? 'selected' : ''}>درآمد</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">مبلغ</label>
+              <input type="text" inputmode="decimal" required class="input tabular" id="rAmount" value="${ex ? toFaDigits(ex.amount) : ''}" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">دوره تکرار</label>
+              <select class="select" id="rFreq">
+                <option value="monthly" ${!ex || ex.frequency === 'monthly' ? 'selected' : ''}>ماهانه</option>
+                <option value="weekly" ${ex && ex.frequency === 'weekly' ? 'selected' : ''}>هفتگی</option>
+                <option value="yearly" ${ex && ex.frequency === 'yearly' ? 'selected' : ''}>سالانه</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">وضعیت</label>
+              <select class="select" id="rActive">
+                <option value="1" ${!ex || ex.active ? 'selected' : ''}>فعال</option>
+                <option value="0" ${ex && !ex.active ? 'selected' : ''}>متوقف</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">تاریخ سررسید بعدی (شمسی)</label>
+            ${renderShamsiPickerHTML('rDue', ex ? ex.nextDueDate : todayISO())}
+          </div>
+          <div class="form-group">
+            <label class="form-label">حساب</label>
+            <select class="select" id="rAcc">
+              ${state.accounts.map(a => `<option value="${a.id}" ${ex && ex.accountId === a.id ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="row-gap" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">انصراف</button>
+            <button type="submit" class="btn btn-primary">ذخیره</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('recForm').onsubmit = (e) => {
+        e.preventDefault();
+        const type = document.getElementById('rType').value;
+        const amount = parseNum(document.getElementById('rAmount').value);
+        if (!amount || amount <= 0) return showToast('لطفاً مبلغ معتبر وارد کنید.');
+        const payload = {
+          id: ex ? ex.id : uid('rec'),
+          title: document.getElementById('rTitle').value.trim(),
+          type,
+          amount,
+          frequency: document.getElementById('rFreq').value,
+          nextDueDate: document.getElementById('rDue_iso').value,
+          accountId: document.getElementById('rAcc').value,
+          categoryId: type === 'income' ? 'cat_salary' : 'cat_bills',
+          active: document.getElementById('rActive').value === '1'
+        };
+        if (ex) {
+          const idx = state.recurring.findIndex(r => r.id === ex.id);
+          state.recurring[idx] = payload;
+        } else {
+          state.recurring.push(payload);
+        }
+        saveState();
+        closeModal();
+        showToast('مورد دوره‌ای ذخیره شد.');
+        render();
+      };
+    }
+
+    function logRecurringNow(recId) {
+      const rec = state.recurring.find(r => r.id === recId);
+      if (!rec) return;
+      state.transactions.push({
+        id: uid('tx'),
+        type: rec.type,
+        amount: Number(rec.amount),
+        date: todayISO(),
+        time: '',
+        categoryId: rec.categoryId,
+        accountId: rec.accountId,
+        paymentMethod: 'انتقال بانکی',
+        description: rec.title,
+        notes: 'ثبت‌شده از پرداخت‌های دوره‌ای'
+      });
+      if (rec.frequency === 'monthly') rec.nextDueDate = addJalaliMonthsISO(rec.nextDueDate, 1);
+      else if (rec.frequency === 'weekly') rec.nextDueDate = addDaysISO(rec.nextDueDate, 7);
+      else if (rec.frequency === 'yearly') rec.nextDueDate = addJalaliMonthsISO(rec.nextDueDate, 12);
+      saveState();
+      showToast('تراکنش دوره‌ای با موفقیت ثبت شد.');
+      render();
+    }
+
+    function deleteRecurring(id) {
+      state.recurring = state.recurring.filter(r => r.id !== id);
+      saveState();
+      showToast('مورد دوره‌ای حذف شد.');
+      render();
+    }
+
+    function openBudgetModal(catId = null) {
+      const key = jymKey(ui.selectedJY, ui.selectedJM);
+      const curLim = catId && state.budgets[key] ? state.budgets[key][catId] : '';
+      const expenseCats = state.categories.filter(c => c.type === 'expense');
+
+      openModal(`
+        <div class="modal-header">
+          <h3>تعیین بودجه (${JALALI_MONTHS[ui.selectedJM - 1]} ${toFaDigits(ui.selectedJY)})</h3>
+          <button class="icon-btn" onclick="closeModal()">${icon('x', 16)}</button>
+        </div>
+        <form id="budgetForm">
+          <div class="form-group">
+            <label class="form-label">دسته‌بندی هزینه</label>
+            <select class="select" id="bCat" ${catId ? 'disabled' : ''}>
+              ${expenseCats.map(c => `<option value="${c.id}" ${c.id === catId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">سقف بودجه ماهانه (${escapeHtml(state.settings.currency.symbol)})</label>
+            <input type="text" inputmode="decimal" required class="input tabular" id="bLimit" value="${curLim ? toFaDigits(curLim) : ''}" autofocus />
+          </div>
+          <div class="row-gap" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">انصراف</button>
+            <button type="submit" class="btn btn-primary">ذخیره بودجه</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('budgetForm').onsubmit = (e) => {
+        e.preventDefault();
+        const cid = catId || document.getElementById('bCat').value;
+        const lim = parseNum(document.getElementById('bLimit').value);
+        if (!lim || lim <= 0) return showToast('مبلغ بودجه باید بیشتر از صفر باشد.');
+        if (!state.budgets[key]) state.budgets[key] = {};
+        state.budgets[key][cid] = lim;
+        saveState();
+        closeModal();
+        showToast('بودجه ذخیره شد.');
+        render();
+      };
+    }
+
+    function deleteBudget(catId) {
+      const key = jymKey(ui.selectedJY, ui.selectedJM);
+      if (state.budgets[key]) delete state.budgets[key][catId];
+      saveState();
+      showToast('بودجه حذف شد.');
+      render();
+    }
+
+    function copyPreviousMonthBudgets() {
+      const curKey = jymKey(ui.selectedJY, ui.selectedJM);
+      const prev = shiftJalaliYM(ui.selectedJY, ui.selectedJM, -1);
+      const prevKey = jymKey(prev.jy, prev.jm);
+      if (!state.budgets[prevKey] || !Object.keys(state.budgets[prevKey]).length) {
+        return showToast('بودجه‌ای در ماه قبل برای کپی یافت نشد.');
+      }
+      state.budgets[curKey] = { ...state.budgets[prevKey] };
+      saveState();
+      showToast('بودجه‌های ماه قبل کپی شدند.');
+      render();
+    }
+
+    function openAccountModal(accId = null) {
+      const ex = accId ? state.accounts.find(a => a.id === accId) : null;
+      openModal(`
+        <div class="modal-header">
+          <h3>${ex ? 'ویرایش حساب' : 'افزودن حساب یا کیف پول'}</h3>
+          <button class="icon-btn" onclick="closeModal()">${icon('x', 16)}</button>
+        </div>
+        <form id="accForm">
+          <div class="form-group">
+            <label class="form-label">نام حساب</label>
+            <input type="text" required class="input" id="aName" value="${ex ? escapeHtml(ex.name) : ''}" placeholder="مثلاً: کارت بانک ملت" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">نوع حساب</label>
+              <select class="select" id="aType">
+                ${['بانکی','پس‌انداز','نقدی','کیف پول دیجیتال'].map(t => `<option ${ex && ex.type === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">موجودی اولیه</label>
+              <input type="text" inputmode="decimal" required class="input tabular" id="aInit" value="${ex ? toFaDigits(ex.initialBalance) : '۰'}" />
+            </div>
+          </div>
+          <div class="row-gap" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">انصراف</button>
+            <button type="submit" class="btn btn-primary">ذخیره حساب</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById('accForm').onsubmit = (e) => {
+        e.preventDefault();
+        const payload = {
+          id: ex ? ex.id : uid('acc'),
+          name: document.getElementById('aName').value.trim(),
+          type: document.getElementById('aType').value,
+          initialBalance: parseNum(document.getElementById('aInit').value),
+          color: ex ? ex.color : EDITORIAL_COLORS[state.accounts.length % EDITORIAL_COLORS.length]
+        };
+        if (ex) {
+          const idx = state.accounts.findIndex(a => a.id === ex.id);
+          state.accounts[idx] = payload;
+        } else {
+          state.accounts.push(payload);
+        }
+        saveState();
+        closeModal();
+        showToast('حساب ذخیره شد.');
+        render();
+      };
+    }
+
+    function deleteAccount(id) {
+      openConfirmModal({
+        title: 'حذف حساب',
+        message: 'آیا از حذف این حساب مطمئن هستید؟ تراکنش‌های ثبت‌شده قبلی حفظ خواهند شد.',
+        confirmLabel: 'حذف کن',
+        danger: true,
+        onConfirm: () => {
+          state.accounts = state.accounts.filter(a => a.id !== id);
+          saveState();
+          showToast('حساب حذف شد.');
+          render();
+        }
+      });
+    }
+
+    function openCategoryModal(catId = null) {
+      const ex = catId ? state.categories.find(c => c.id === catId) : null;
+      let chosenColor = ex ? ex.color : EDITORIAL_COLORS[0];
+
+      openModal(`
+        <div class="modal-header">
+          <h3>${ex ? 'ویرایش دسته‌بندی' : 'دسته‌بندی جدید'}</h3>
+          <button class="icon-btn" onclick="closeModal()">${icon('x', 16)}</button>
+        </div>
+        <form id="catForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">نام دسته‌بندی</label>
+              <input type="text" required class="input" id="cName" value="${ex ? escapeHtml(ex.name) : ''}" placeholder="مثلاً: کافه و قهوه" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">نوع</label>
+              <select class="select" id="cType">
+                <option value="expense" ${!ex || ex.type === 'expense' ? 'selected' : ''}>هزینه</option>
+                <option value="income" ${ex && ex.type === 'income' ? 'selected' : ''}>درآمد</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">رنگ</label>
+            <div class="swatch-grid" id="cSwatches">
+              ${EDITORIAL_COLORS.map(col => `<div class="swatch ${col === chosenColor ? 'selected' : ''}" style="background:${col};" data-col="${col}"></div>`).join('')}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">آیکون</label>
+            <select class="select" id="cIcon">
+              ${ICON_OPTIONS.map(([k, lbl]) => `<option value="${k}" ${ex && ex.icon === k ? 'selected' : ''}>${lbl}</option>`).join('')}
+            </select>
+          </div>
+          <div class="row-gap" style="justify-content:flex-end;">
+            <button type="button" class="btn btn-secondary" onclick="closeModal()">انصراف</button>
+            <button type="submit" class="btn btn-primary">ذخیره</button>
+          </div>
+        </form>
+      `);
+
+      document.querySelectorAll('#cSwatches .swatch').forEach(sw => {
+        sw.onclick = () => {
+          chosenColor = sw.dataset.col;
+          document.querySelectorAll('#cSwatches .swatch').forEach(s => s.classList.remove('selected'));
+          sw.classList.add('selected');
+        };
+      });
+
+      document.getElementById('catForm').onsubmit = (e) => {
+        e.preventDefault();
+        const payload = {
+          id: ex ? ex.id : uid('cat'),
+          name: document.getElementById('cName').value.trim(),
+          type: document.getElementById('cType').value,
+          color: chosenColor,
+          icon: document.getElementById('cIcon').value
+        };
+        if (ex) {
+          const idx = state.categories.findIndex(c => c.id === ex.id);
+          state.categories[idx] = payload;
+        } else {
+          state.categories.push(payload);
+        }
+        saveState();
+        closeModal();
+        showToast('دسته‌بندی ذخیره شد.');
+        render();
+      };
+    }
+
+    function openNotificationsModal() {
+      const alerts = getAlerts();
+      openModal(`
+        <div class="modal-header">
+          <h3>هشدارها و یادآورها (${toFaDigits(alerts.length)})</h3>
+          <button class="icon-btn" onclick="closeModal()">${icon('x', 16)}</button>
+        </div>
+        ${alerts.length ? alerts.map(a => `
+          <div style="padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:10px;background:var(--bg-recessed);">
+            <div class="row-between" style="margin-bottom:4px;">
+              <strong style="font-size:13.5px;">${escapeHtml(a.title)}</strong>
+              <span class="pill ${a.level === 'negative' ? 'pill-negative' : 'pill-warning'}">${a.level === 'negative' ? 'فوری' : 'یادآور'}</span>
+            </div>
+            <div class="text-sec" style="font-size:12px;">${escapeHtml(a.detail)}</div>
+          </div>
+        `).join('') : '<div class="empty-state">همه‌چیز مرتب است. هیچ قسط معوق یا هشدار بودجه‌ای وجود ندارد.</div>'}
+      `);
+    }
+
+    /* ==========================================================================
+       14. EXPORTS, BACKUP & ACTIONS
+       ========================================================================== */
+    function exportTransactionsCSV(useFiltered = false) {
+      const rows = useFiltered ? getFilteredTransactions() : getTransactionsForJalaliMonth(ui.selectedJY, ui.selectedJM);
+      const headers = ['تاریخ شمسی', 'نوع', 'مبلغ', 'دسته‌بندی', 'حساب', 'روش پرداخت', 'شرح', 'یادداشت'];
+      const typeFa = { income: 'درآمد', expense: 'هزینه', transfer: 'انتقال' };
+      const lines = [headers.join(',')];
+      rows.forEach(tx => {
+        const vals = [
+          formatDateFa(tx.date),
+          typeFa[tx.type] || tx.type,
+          tx.amount,
+          tx.type === 'transfer' ? 'انتقال' : getCategory(tx.categoryId).name,
+          getAccount(tx.accountId).name,
+          tx.paymentMethod || '',
+          tx.description || '',
+          tx.notes || ''
+        ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+        lines.push(vals.join(','));
+      });
+      downloadFile('\uFEFF' + lines.join('\n'), `mono-report-${ui.selectedJY}-${ui.selectedJM}.csv`, 'text/csv;charset=utf-8;');
+      showToast('فایل CSV با موفقیت دانلود شد.');
+    }
+
+    function exportBackupJSON() {
+      downloadFile(JSON.stringify(state, null, 2), `mono-backup-${todayISO()}.json`, 'application/json');
+      showToast('فایل پشتیبان دانلود شد.');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed.settings || !Array.isArray(parsed.accounts) || !Array.isArray(parsed.transactions)) {
+            return showToast('فایل پشتیبان معتبر نیست.');
+          }
+          state = parsed;
+          saveState();
+          showToast('اطلاعات با موفقیت بازیابی شد.');
+          render();
+        } catch (err) {
+          showToast('خطا در خواندن فایل پشتیبان.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function switchTab(t) { ui.activeTab = t; render(); }
+    function goToSub(t, sub) {
+      ui.activeTab = t;
+      if (t === 'analytics') ui.analyticsSub = sub;
+      if (t === 'calendar') ui.calendarSub = sub;
+      render();
+    }
+    function setAnalyticsSub(s) { ui.analyticsSub = s; render(); }
+    function setCalendarSub(s) { ui.calendarSub = s; render(); }
+    function setAnalyticsMonths(n) { ui.analyticsMonths = n; ui.analyticsInspect = null; render(); }
+    function updateForecastOptional(v) { ui.forecastOptionalOverride = Math.max(0, parseNum(v)); render(); }
+    function setInstallmentFilter(f) { ui.installmentFilter = f; render(); }
+    function toggleAvailableBreakdown() { ui.showAvailableBreakdown = !ui.showAvailableBreakdown; render(); }
+    function selectCalDate(iso) { ui.selectedCalDate = iso; render(); }
+    function shiftMonth(delta) {
+      const sh = shiftJalaliYM(ui.selectedJY, ui.selectedJM, delta);
+      ui.selectedJY = sh.jy;
+      ui.selectedJM = sh.jm;
+      render();
+    }
+    function jumpToCurrentMonth() {
+      ui.selectedJY = todayJ.jy;
+      ui.selectedJM = todayJ.jm;
+      ui.selectedCalDate = todayISO();
+      render();
+    }
+    function updateTxFilter(k, v) { ui.txFilters[k] = v; render(); }
+    function toggleAdvancedFilters() { ui.txFilters.showAdvanced = !ui.txFilters.showAdvanced; render(); }
+    function resetTxFilters() {
+      ui.txFilters = { search: '', type: 'all', categoryId: 'all', accountId: 'all', dateFrom: '', dateTo: '', minAmount: '', maxAmount: '', sort: 'newest', showAdvanced: ui.txFilters.showAdvanced };
+      render();
+    }
+    function inspectCategory(catId) {
+      const cat = getCategory(catId);
+      const txs = state.transactions.filter(t => t.type === 'expense' && t.categoryId === catId);
+      const sum = txs.reduce((s, t) => s + Number(t.amount), 0);
+      ui.analyticsInspect = {
+        title: cat.name,
+        value: formatMoney(sum),
+        subtitle: `${toFaDigits(txs.length)} تراکنش ثبت‌شده در این دسته‌بندی`
+      };
+      render();
+    }
+    function clearAnalyticsInspect() { ui.analyticsInspect = null; render(); }
+    function setTheme(t) { state.settings.theme = t; saveState(); render(); }
+    function toggleTheme() { setTheme(state.settings.theme === 'dark' ? 'light' : 'dark'); }
+    function updateSetting(k, v) { state.settings[k] = v; saveState(); render(); }
+
+    function setCurrencyPreset(code) {
+      if (code === 'CUSTOM') {
+        openModal(`
+          <div class="modal-header"><h3>واحد پول دلخواه</h3><button class="icon-btn" onclick="closeModal()">${icon('x', 16)}</button></div>
+          <form id="curForm">
+            <div class="form-group"><label class="form-label">نام یا نماد ارز</label><input required class="input" id="curSym" value="${escapeHtml(state.settings.currency.symbol)}" /></div>
+            <div class="form-row">
+              <div class="form-group"><label class="form-label">محل قرارگیری</label><select class="select" id="curPos"><option value="suffix" selected>پس از عدد (۱۰۰ تومان)</option><option value="prefix">پیش از عدد ($۱۰۰)</option></select></div>
+              <div class="form-group"><label class="form-label">تعداد اعشار</label><input type="number" min="0" max="2" class="input" id="curDec" value="0" /></div>
+            </div>
+            <div class="row-gap" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">اعمال</button></div>
+          </form>
+        `);
+        document.getElementById('curForm').onsubmit = (e) => {
+          e.preventDefault();
+          state.settings.currency = {
+            code: 'CUSTOM',
+            symbol: document.getElementById('curSym').value.trim() || 'تومان',
+            position: document.getElementById('curPos').value,
+            decimals: Number(document.getElementById('curDec').value) || 0
+          };
+          saveState();
+          closeModal();
+          render();
+        };
+      } else {
+        state.settings.currency = { ...CURRENCY_PRESETS[code] };
+        saveState();
+        render();
+      }
+    }
+
+    function confirmClearDemoData() {
+      openConfirmModal({
+        title: 'پاک‌سازی کامل و شروع از صفر',
+        message: 'تمامی تراکنش‌ها، بودجه‌ها، اقساط و پرداخت‌های دوره‌ای حذف می‌شوند تا با یک فضای تمیز کار خود را شروع کنید.',
+        confirmLabel: 'حذف همه داده‌ها',
+        danger: true,
+        onConfirm: () => {
+          const theme = state.settings.theme;
+          const currency = state.settings.currency;
+          state = createEmptyState();
+          state.settings.theme = theme;
+          state.settings.currency = currency;
+          saveState();
+          showToast('تمامی داده‌ها با موفقیت پاک شدند.');
+          render();
+        }
+      });
+    }
+
+    function confirmLoadDemoData() {
+      openConfirmModal({
+        title: 'بارگذاری داده‌های نمونه',
+        message: 'داده‌های فعلی شما با داده‌های آزمایشی فارسی جایگزین می‌شوند.',
+        confirmLabel: 'بارگذاری نمونه',
+        onConfirm: () => {
+          state = createDemoState();
+          saveState();
+          showToast('داده‌های نمونه بارگذاری شدند.');
+          render();
+        }
+      });
+    }
+
+    document.getElementById('modalBackdrop').onclick = (e) => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    };
+
+    window.onload = () => { render(); };
+  </script>
+</body>
+</html>
